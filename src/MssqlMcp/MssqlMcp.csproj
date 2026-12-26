@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
+    <AssemblyName>mssql-mcp</AssemblyName>
     <RootNamespace>MssqlMcp</RootNamespace>
     <PublishAot>true</PublishAot>
     <!-- Microsoft.Data.SqlClient no soporta el modo invariante: requiere ICU en Linux. -->

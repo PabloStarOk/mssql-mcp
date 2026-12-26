@@ -25,16 +25,16 @@ Servidor [MCP](https://modelcontextprotocol.io) **local y de solo lectura** para
 ### 1. Requisitos
 
 - **SQL Server 2022** y un **login de solo lectura**: rol `db_datareader` y permiso `VIEW DEFINITION` en cada base de datos que quieras exponer, nada más (ver [Seguridad](#seguridad)). El servidor se niega a trabajar con un login que pueda escribir.
-- **Para usar el binario** (Linux): la librería ICU (`libicu`), porque SqlClient necesita globalización. No hace falta instalar .NET.
+- **Para usar el binario:** en Linux, la librería ICU (`libicu`), porque SqlClient necesita globalización (en Windows viene con el sistema). No hace falta instalar .NET.
 - **Un cliente MCP**, por ejemplo Claude Code.
-- **Solo si compilas tú mismo:** el SDK de .NET 11 (preview, ver `global.json`) y `gcc` (no hace falta `clang`).
+- **Solo si compilas tú mismo:** el SDK de .NET 11 (preview, ver `global.json`) y, para el enlazado nativo, `gcc` en Linux (no hace falta `clang`) o las herramientas de C++ de Visual Studio en Windows.
 
 ### 2. Obtener el binario
 
-**Opción A: descargarlo.** Los binarios compilados están en la sección [Releases](../../releases) del repositorio. Descarga el de tu plataforma, déjalo en una ruta fija y dale permiso de ejecución:
+**Opción A: descargarlo.** Los binarios compilados están en la sección [Releases](../../releases) del repositorio. Descarga el de tu plataforma (`mssql-mcp` en Linux, `mssql-mcp.exe` en Windows), déjalo en una ruta fija y, en Linux, dale permiso de ejecución:
 
 ```bash
-chmod +x MssqlMcp
+chmod +x mssql-mcp
 ```
 
 **Opción B: compilarlo.**
@@ -42,9 +42,23 @@ chmod +x MssqlMcp
 ```bash
 git clone https://github.com/PabloStarOk/mssql-mcp.git
 cd mssql-mcp
-dotnet publish src/MssqlMcp/MssqlMcp.csproj -c Release -r linux-x64
-# binario: src/MssqlMcp/bin/Release/net11.0/linux-x64/publish/MssqlMcp
 ```
+
+Linux:
+
+```bash
+dotnet publish src/MssqlMcp/MssqlMcp.csproj -c Release -r linux-x64
+# binario: src/MssqlMcp/bin/Release/net11.0/linux-x64/publish/mssql-mcp
+```
+
+Windows (PowerShell o `cmd`):
+
+```powershell
+dotnet publish src/MssqlMcp/MssqlMcp.csproj -c Release -r win-x64
+# binario: src\MssqlMcp\bin\Release\net11.0\win-x64\publish\mssql-mcp.exe
+```
+
+NativeAOT en Windows necesita las **herramientas de C++** para enlazar el binario nativo: instala Visual Studio o las *Build Tools for Visual Studio* con la carga de trabajo **"Desarrollo para el escritorio con C++"** (*Desktop development with C++*: compilador y enlazador MSVC y Windows SDK). Sin ellas la publicación falla al enlazar. Hay que compilar en Windows: desde Linux no se puede compilar el binario de Windows.
 
 Para desarrollar sin publicar: `dotnet run --project src/MssqlMcp`.
 
@@ -57,7 +71,7 @@ Con la cadena de conexión del login de solo lectura (ver [Configuración](#conf
 ```bash
 claude mcp add mssql \
   --env 'MssqlMcp__ConnectionString=Server=mi-servidor,1433;Database=MiBase;User Id=mcp_reader;Password=...;Encrypt=True;Connect Timeout=5' \
-  -- /ruta/a/MssqlMcp
+  -- /ruta/a/mssql-mcp
 ```
 
 **Cualquier cliente MCP con configuración JSON** (por ejemplo `.mcp.json` de Claude Code):
@@ -66,7 +80,7 @@ claude mcp add mssql \
 {
   "mcpServers": {
     "mssql": {
-      "command": "/ruta/a/MssqlMcp",
+      "command": "/ruta/a/mssql-mcp",
       "args": [],
       "env": {
         "MssqlMcp__ConnectionString": "Server=mi-servidor,1433;Database=MiBase;User Id=mcp_reader;Password=...;Encrypt=True;Connect Timeout=5",
@@ -100,6 +114,8 @@ Detalles de `run_query`:
 ## Configuración
 
 Los ajustes están en la sección `MssqlMcp` y salen de las fuentes normales de .NET: variables de entorno (lo habitual, las define el cliente MCP en su bloque `env`), argumentos de línea de comandos y `appsettings.json` del directorio de trabajo. Prioridad: argumentos > entorno > archivo. En variables de entorno las claves anidadas usan `__`; en argumentos, `:`.
+
+El nombre del binario es `mssql-mcp`, pero la sección de configuración y el prefijo de las variables de entorno siguen siendo `MssqlMcp` (`MssqlMcp__ConnectionString`).
 
 | Variable de entorno | Argumento | Por defecto | Significado |
 |---|---|---|---|
@@ -187,6 +203,8 @@ src/MssqlMcp/
 tests/MssqlMcp.Tests.Unit/   refleja las carpetas de src
 scripts/mcp-call.sh
 ```
+
+El proyecto y el espacio de nombres se llaman `MssqlMcp`; el ejecutable resultante, `mssql-mcp`.
 
 Las dependencias van hacia adentro: `Server → Application ← Infrastructure`. Solo `Infrastructure` conoce SqlClient.
 
