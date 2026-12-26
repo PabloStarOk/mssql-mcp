@@ -24,7 +24,8 @@ internal static class DependencyInjection
                     cancellationToken)))
             .WithTools<DatabasesTool>(McpJsonContext.Default.Options)
             .WithTools<TablesTool>(McpJsonContext.Default.Options)
-            .WithTools<DefinitionsTool>(McpJsonContext.Default.Options);
+            .WithTools<DefinitionsTool>(McpJsonContext.Default.Options)
+            .WithTools<QueryTool>(McpJsonContext.Default.Options);
 
         return services;
     }

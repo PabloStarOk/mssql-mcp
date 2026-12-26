@@ -29,6 +29,7 @@ public class DependencyInjectionTests
         Assert.NotNull(tool);
         Assert.NotNull(tables);
         Assert.NotNull(ActivatorUtilities.CreateInstance<DefinitionsTool>(provider));
+        Assert.NotNull(ActivatorUtilities.CreateInstance<QueryTool>(provider));
     }
 
     [Fact]

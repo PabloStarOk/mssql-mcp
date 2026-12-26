@@ -4,6 +4,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
 using MssqlMcp.Application.Options;
+using MssqlMcp.Application.Queries;
 using MssqlMcp.Application.Results;
 using MssqlMcp.Application.Schema;
 using MssqlMcp.Infrastructure.Configuration;
@@ -29,6 +30,7 @@ internal static class DependencyInjection
 
         services.AddSingleton<ISqlConnectionFactory, SqlConnectionFactory>();
         services.AddSingleton<ISchemaReader, SchemaReader>();
+        services.AddSingleton<IQueryExecutor, QueryExecutor>();
         services.AddSingleton<IExceptionMapper, SqlExceptionMapper>();
 
         // El arranque espera esta comprobación: con un login que puede escribir, el servidor no llega a atender nada.

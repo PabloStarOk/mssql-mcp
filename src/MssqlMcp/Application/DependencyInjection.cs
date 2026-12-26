@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 using MssqlMcp.Application.Databases;
 using MssqlMcp.Application.Definitions;
+using MssqlMcp.Application.Queries;
 using MssqlMcp.Application.Tables;
 using MssqlMcp.Application.Validation;
 
@@ -19,6 +20,7 @@ internal static class DependencyInjection
         services.AddSingleton<DatabasesService>();
         services.AddSingleton<TablesService>();
         services.AddSingleton<DefinitionsService>();
+        services.AddSingleton<QueriesService>();
 
         return services;
     }
