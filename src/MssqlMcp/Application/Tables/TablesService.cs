@@ -34,6 +34,38 @@ internal sealed class TablesService(ISchemaReader schemaReader)
         return await schemaReader.GetTablesAsync(database, schemaFilter, includeViews, nameLikeFilter, cancellationToken);
     }
 
+    public async Task<Result<TableDescriptionDto>> DescribeAsync(
+        string? database,
+        string? schema,
+        string? table,
+        CancellationToken cancellationToken = default)
+    {
+        string? schemaName = NormalizeFilter(schema);
+        string? tableName = NormalizeFilter(table);
+
+        if (schemaName is null)
+        {
+            return TableErrors.Required("schema");
+        }
+
+        if (tableName is null)
+        {
+            return TableErrors.Required("table");
+        }
+
+        if (!IsValid(schemaName, MaxSchemaLength))
+        {
+            return TableErrors.InvalidFilter("schema", MaxSchemaLength);
+        }
+
+        if (!IsValid(tableName, MaxSchemaLength))
+        {
+            return TableErrors.InvalidFilter("table", MaxSchemaLength);
+        }
+
+        return await schemaReader.GetTableAsync(database, schemaName, tableName, cancellationToken);
+    }
+
     private static string? NormalizeFilter(string? value)
     {
         return string.IsNullOrWhiteSpace(value) ? null : value.Trim();

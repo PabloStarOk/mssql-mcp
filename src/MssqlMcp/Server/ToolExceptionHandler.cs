@@ -47,9 +47,10 @@ internal sealed partial class ToolExceptionHandler(IEnumerable<IExceptionMapper>
             // como errores JSON-RPC. Convertirlos en un resultado de la herramienta le ocultaría al modelo el motivo.
             throw;
         }
-        catch (JsonException exception)
+        catch (Exception exception) when (IsArgumentBindingFailure(exception))
         {
-            // Argumentos con un tipo que no corresponde al parámetro: el detalle (ruta y tipo) solo va al log.
+            // Argumentos que el SDK no pudo enlazar con los parámetros: el detalle (ruta, tipo o nombre) solo va al log.
+            // Es un error del cliente, no del servidor.
             LogFailed(tool, ToolErrors.InvalidArguments.Code, exception);
             return ToolResponse.Failure(ToolErrors.InvalidArguments);
         }
@@ -57,6 +58,13 @@ internal sealed partial class ToolExceptionHandler(IEnumerable<IExceptionMapper>
         {
             return HandleFailure(tool, exception);
         }
+    }
+
+    // El SDK avisa de un argumento con otro tipo con JsonException y de uno obligatorio ausente con ArgumentException("arguments").
+    // Un ArgumentException de otro origen (un error de nuestro código) sigue siendo inesperado.
+    private static bool IsArgumentBindingFailure(Exception exception)
+    {
+        return exception is JsonException || exception is ArgumentException { ParamName: "arguments" };
     }
 
     private CallToolResult HandleFailure(string tool, Exception exception)

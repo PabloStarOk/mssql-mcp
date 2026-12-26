@@ -113,6 +113,40 @@ public class ToolExceptionHandlerTests
     }
 
     [Fact]
+    public async Task RunAsync_RequiredArgumentMissing_ReturnsTheSameValidationError()
+    {
+        // Arrange
+        // El SDK lanza esto cuando falta un argumento obligatorio.
+#pragma warning disable S3928 // Se imita al SDK: el nombre del parámetro que informa no existe en este método.
+        ArgumentException exception = new ArgumentException(
+            "The arguments dictionary is missing a value for the required parameter 'table'.", "arguments");
+#pragma warning restore S3928
+        ToolExceptionHandler handler = CreateHandler();
+
+        // Act
+        CallToolResult result = await handler.RunAsync(() => throw exception, "describe_table", CancellationToken.None);
+
+        // Assert
+        Assert.True(result.IsError);
+        Assert.Equal(ToolErrors.InvalidArguments.Code, result.StructuredContent!.Value.GetProperty("code").GetString());
+        Assert.Equal(LogLevel.Warning, Assert.Single(_logger.Entries).Level);
+    }
+
+    [Fact]
+    public async Task RunAsync_ArgumentExceptionFromOurOwnCode_RemainsUnexpected()
+    {
+        // Arrange
+        ToolExceptionHandler handler = CreateHandler();
+
+        // Act
+        CallToolResult result = await handler.RunAsync(() => throw new ArgumentException("error propio"), "t", CancellationToken.None);
+
+        // Assert
+        Assert.Equal(ToolErrors.Unexpected.Code, result.StructuredContent!.Value.GetProperty("code").GetString());
+        Assert.Equal(LogLevel.Error, Assert.Single(_logger.Entries).Level);
+    }
+
+    [Fact]
     public async Task RunAsync_ClientCancelledTheRequest_RethrowsSoTheSdkClosesIt()
     {
         // Arrange

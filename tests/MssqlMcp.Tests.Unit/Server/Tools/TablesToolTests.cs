@@ -135,6 +135,55 @@ public class TablesToolTests
         Assert.StartsWith("rows: 0, truncated: true, elapsedMs: 0\n", block.Text, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task DescribeAsync_TableFound_ReturnsTheTextAndTheStructuredDescription()
+    {
+        // Arrange
+        TableDescriptionDto description = new TableDescriptionDto(
+            "sales", "Orders", "TABLE", [new ColumnDto("OrderId", "bigint", false, null, true, null)], null, [], []);
+        _reader.Setup(r => r.GetTableAsync("SpikeDb", "sales", "Orders", It.IsAny<CancellationToken>())).ReturnsAsync(description);
+        TablesTool tool = CreateTool();
+
+        // Act
+        CallToolResult response = await tool.DescribeAsync("sales", "Orders", "SpikeDb", CancellationToken.None);
+
+        // Assert
+        TextContentBlock block = Assert.IsType<TextContentBlock>(Assert.Single(response.Content));
+        Assert.StartsWith("table: sales.Orders\ncolumns:\n", block.Text, StringComparison.Ordinal);
+        Assert.Equal("OrderId", response.StructuredContent!.Value.GetProperty("columns")[0].GetProperty("name").GetString());
+        Assert.NotEqual(true, response.IsError);
+    }
+
+    [Fact]
+    public async Task DescribeAsync_TableNotFound_ReturnsTheErrorAsAToolError()
+    {
+        // Arrange
+        _reader.Setup(r => r.GetTableAsync(null, "dbo", "Nope", It.IsAny<CancellationToken>())).ReturnsAsync(TableErrors.NotFound("dbo", "Nope"));
+        TablesTool tool = CreateTool();
+
+        // Act
+        CallToolResult response = await tool.DescribeAsync("dbo", "Nope", cancellationToken: CancellationToken.None);
+
+        // Assert
+        Assert.True(response.IsError);
+        Assert.Equal("TableErrors.NotFound", response.StructuredContent!.Value.GetProperty("code").GetString());
+    }
+
+    [Fact]
+    public async Task DescribeAsync_BlankName_ReturnsAValidationErrorWithoutCallingTheReader()
+    {
+        // Arrange
+        TablesTool tool = CreateTool();
+
+        // Act
+        CallToolResult response = await tool.DescribeAsync("dbo", " ", cancellationToken: CancellationToken.None);
+
+        // Assert
+        Assert.True(response.IsError);
+        Assert.Equal("TableErrors.Required", response.StructuredContent!.Value.GetProperty("code").GetString());
+        _reader.VerifyNoOtherCalls();
+    }
+
     private void SetupReader(Result<IReadOnlyList<TableDto>> result)
     {
         _reader

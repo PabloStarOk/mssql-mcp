@@ -140,6 +140,87 @@ public class TablesServiceTests
         _reader.Verify(r => r.GetTablesAsync(null, null, false, null, source.Token), Times.Once);
     }
 
+    [Fact]
+    public async Task DescribeAsync_ValidNames_AreTrimmedAndPassedToTheReader()
+    {
+        // Arrange
+        TableDescriptionDto description = new TableDescriptionDto("sales", "Orders", "TABLE", [], null, [], []);
+        _reader.Setup(r => r.GetTableAsync("SpikeDb", "sales", "Orders", It.IsAny<CancellationToken>())).ReturnsAsync(description);
+        TablesService service = new TablesService(_reader.Object);
+
+        // Act
+        Result<TableDescriptionDto> result = await service.DescribeAsync("SpikeDb", " sales ", " Orders ", CancellationToken.None);
+
+        // Assert
+        Assert.Same(description, result.Value);
+    }
+
+    [Theory]
+    [InlineData(null, "t", "schema")]
+    [InlineData("  ", "t", "schema")]
+    [InlineData("s", null, "table")]
+    [InlineData("s", "", "table")]
+    public async Task DescribeAsync_MissingName_ReturnsARequiredError(string? schema, string? table, string parameter)
+    {
+        // Arrange
+        TablesService service = new TablesService(_reader.Object);
+
+        // Act
+        Result<TableDescriptionDto> result = await service.DescribeAsync(null, schema, table, CancellationToken.None);
+
+        // Assert
+        Assert.True(result.IsFailure);
+        Assert.Equal(TableErrors.Required(parameter), result.Error);
+        _reader.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(129, false, "schema")]
+    [InlineData(129, true, "table")]
+    public async Task DescribeAsync_NameTooLong_ReturnsAValidationError(int length, bool forTable, string parameter)
+    {
+        // Arrange
+        string tooLong = new string('x', length);
+        TablesService service = new TablesService(_reader.Object);
+
+        // Act
+        Result<TableDescriptionDto> result = await service.DescribeAsync(null, forTable ? "s" : tooLong, forTable ? tooLong : "t", CancellationToken.None);
+
+        // Assert
+        Assert.True(result.IsFailure);
+        Assert.Equal(TableErrors.InvalidFilter(parameter, TablesService.MaxSchemaLength), result.Error);
+        _reader.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task DescribeAsync_NameWithANullCharacter_ReturnsAValidationError()
+    {
+        // Arrange
+        TablesService service = new TablesService(_reader.Object);
+
+        // Act
+        Result<TableDescriptionDto> result = await service.DescribeAsync(null, "s", "t\0x", CancellationToken.None);
+
+        // Assert
+        Assert.True(result.IsFailure);
+        Assert.Equal(ErrorType.Validation, result.Error.Type);
+    }
+
+    [Fact]
+    public async Task DescribeAsync_ReaderFails_ReturnsTheSameError()
+    {
+        // Arrange
+        Error error = TableErrors.NotFound("s", "t");
+        _reader.Setup(r => r.GetTableAsync(null, "s", "t", It.IsAny<CancellationToken>())).ReturnsAsync(error);
+        TablesService service = new TablesService(_reader.Object);
+
+        // Act
+        Result<TableDescriptionDto> result = await service.DescribeAsync(null, "s", "t", CancellationToken.None);
+
+        // Assert
+        Assert.Equal(error, result.Error);
+    }
+
     private void SetupReader(Result<IReadOnlyList<TableDto>> result)
     {
         _reader

@@ -70,4 +70,29 @@ internal sealed class TablesTool(TablesService service, IOptions<McpConfiguratio
 
         return ToolResponse.Table(builder.Build(), (long)timeProvider.GetElapsedTime(start).TotalMilliseconds);
     }
+
+    [McpServerTool(
+        Name = "describe_table",
+        Title = "Describir tabla",
+        ReadOnly = true,
+        Destructive = false,
+        Idempotent = true,
+        OpenWorld = false,
+        UseStructuredContent = true,
+        OutputSchemaType = typeof(TableDescriptionDto))]
+    [Description("Describe una tabla o vista: columnas (tipo, nulabilidad, valor por defecto, identidad, columna calculada), "
+        + "clave primaria, claves foráneas e índices. Solo lectura.")]
+    public async Task<CallToolResult> DescribeAsync(
+        [Description("Nombre exacto del esquema, por ejemplo 'dbo'. Usa list_tables para verlos.")]
+        string schema,
+        [Description("Nombre exacto de la tabla o vista.")]
+        string table,
+        [Description("Base de datos. Si se omite, la de la cadena de conexión.")]
+        string? database = null,
+        CancellationToken cancellationToken = default)
+    {
+        Result<TableDescriptionDto> description = await service.DescribeAsync(database, schema, table, cancellationToken);
+
+        return description.IsFailure ? ToolResponse.Failure(description.Error) : ToolResponse.Description(description.Value);
+    }
 }

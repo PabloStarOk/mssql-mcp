@@ -4,6 +4,23 @@ namespace MssqlMcp.Application.Tables;
 
 internal static class TableErrors
 {
+    public static Error Required(string parameter)
+    {
+        return new Error(
+            ErrorType.Validation,
+            $"{nameof(TableErrors)}.{nameof(Required)}",
+            $"El parámetro '{parameter}' es obligatorio.");
+    }
+
+    // El mismo mensaje si no existe o si el login no la ve: no se revela cuál de las dos.
+    public static Error NotFound(string schema, string table)
+    {
+        return new Error(
+            ErrorType.NotFound,
+            $"{nameof(TableErrors)}.{nameof(NotFound)}",
+            $"La tabla o vista '{schema}.{table}' no existe o el login no tiene acceso a ella.");
+    }
+
     public static Error InvalidFilter(string parameter, int maxLength)
     {
         return new Error(

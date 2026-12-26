@@ -1,10 +1,12 @@
 using System.Buffers;
+using System.Text;
 using System.Text.Json;
 
 using ModelContextProtocol.Protocol;
 
 using MssqlMcp.Application.Output;
 using MssqlMcp.Application.Results;
+using MssqlMcp.Application.Tables;
 
 namespace MssqlMcp.Server.Responses;
 
@@ -25,6 +27,19 @@ internal static class ToolResponse
         };
     }
 
+    // La descripción de una tabla no es una tabla de filas: el texto lleva una sección por tema (cada una en CSV, que
+    // gasta pocos tokens) y structuredContent lleva el mismo contenido tipado, tal como lo define el DTO.
+    public static CallToolResult Description(TableDescriptionDto description)
+    {
+        ArgumentNullException.ThrowIfNull(description);
+
+        return new CallToolResult
+        {
+            Content = [new TextContentBlock { Text = DescribeAsText(description) }],
+            StructuredContent = JsonSerializer.SerializeToElement(description, McpJsonContext.Default.TableDescriptionDto),
+        };
+    }
+
     public static CallToolResult Failure(Error error)
     {
         ArgumentNullException.ThrowIfNull(error);
@@ -35,6 +50,71 @@ internal static class ToolResponse
             Content = [new TextContentBlock { Text = $"{error.Code}: {error.Message}" }],
             StructuredContent = WriteError(error),
         };
+    }
+
+    private static string DescribeAsText(TableDescriptionDto description)
+    {
+        StringBuilder text = new StringBuilder();
+        text.Append(description.Type.ToLowerInvariant()).Append(": ").Append(description.Schema).Append('.').Append(description.Name).Append('\n');
+
+        text.Append("columns:\n");
+        CsvWriter.AppendRecord(text, ["name", "type", "nullable", "default", "identity", "computed"]);
+        foreach (ColumnDto column in description.Columns)
+        {
+            CsvWriter.AppendRecord(
+                text,
+                [column.Name, column.Type, Flag(column.Nullable), column.Default, Flag(column.Identity), column.Computed]);
+        }
+
+        text.Append("primaryKey: ");
+        text.Append(description.PrimaryKey is null ? "none" : $"{description.PrimaryKey.Name} ({string.Join(", ", description.PrimaryKey.Columns)})");
+        text.Append('\n');
+
+        if (description.ForeignKeys.Count == 0)
+        {
+            text.Append("foreignKeys: none\n");
+        }
+        else
+        {
+            text.Append("foreignKeys:\n");
+            CsvWriter.AppendRecord(text, ["name", "columns", "references", "onDelete", "onUpdate"]);
+            foreach (ForeignKeyDto key in description.ForeignKeys)
+            {
+                string references = $"{key.ReferencedSchema}.{key.ReferencedTable} ({string.Join(", ", key.ReferencedColumns)})";
+                CsvWriter.AppendRecord(text, [key.Name, string.Join(", ", key.Columns), references, key.OnDelete, key.OnUpdate]);
+            }
+        }
+
+        if (description.Indexes.Count == 0)
+        {
+            text.Append("indexes: none\n");
+        }
+        else
+        {
+            text.Append("indexes:\n");
+            CsvWriter.AppendRecord(text, ["name", "type", "unique", "primaryKey", "columns", "included", "filter"]);
+            foreach (IndexDto index in description.Indexes)
+            {
+                CsvWriter.AppendRecord(
+                    text,
+                    [
+                        index.Name,
+                        index.Type,
+                        Flag(index.Unique),
+                        Flag(index.PrimaryKey),
+                        string.Join(", ", index.Columns),
+                        index.IncludedColumns.Count == 0 ? null : string.Join(", ", index.IncludedColumns),
+                        index.Filter,
+                    ]);
+            }
+        }
+
+        return text.ToString();
+    }
+
+    private static string Flag(bool value)
+    {
+        return value ? "true" : "false";
     }
 
     private static JsonElement WriteError(Error error)

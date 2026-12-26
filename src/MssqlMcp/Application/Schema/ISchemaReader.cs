@@ -18,4 +18,11 @@ internal interface ISchemaReader
         bool includeViews,
         string? nameLike,
         CancellationToken cancellationToken = default);
+
+    // Una tabla o vista inexistente (o que el login no ve) es un NotFound; schema y table son nombres exactos.
+    Task<Result<TableDescriptionDto>> GetTableAsync(
+        string? database,
+        string schema,
+        string table,
+        CancellationToken cancellationToken = default);
 }

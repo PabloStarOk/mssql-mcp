@@ -10,11 +10,12 @@ internal static class ToolErrors
         $"{nameof(ToolExceptionHandler)}.{nameof(Unexpected)}",
         "Ocurrió un error inesperado en el servidor. El detalle quedó en el log del servidor.");
 
-    // El SDK no pudo convertir los argumentos al tipo del parámetro (por ejemplo "yes" para un bool): es un error del cliente.
+    // El SDK no pudo enlazar los argumentos con los parámetros (tipo distinto, por ejemplo "yes" para un bool, o falta uno obligatorio).
+    // Es un error del cliente.
     public static readonly Error InvalidArguments = new Error(
         ErrorType.Validation,
         $"{nameof(ToolExceptionHandler)}.{nameof(InvalidArguments)}",
-        "Los argumentos no tienen el formato esperado: revisa el tipo de cada parámetro en el esquema de entrada de la herramienta.");
+        "Los argumentos no son válidos: falta un parámetro obligatorio o alguno tiene un tipo distinto. Revisa el esquema de entrada de la herramienta.");
 
     public static readonly Error TimedOut = new Error(
         ErrorType.Timeout,
