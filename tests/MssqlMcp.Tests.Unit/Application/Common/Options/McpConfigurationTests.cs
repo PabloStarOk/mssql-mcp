@@ -22,5 +22,6 @@ public class McpConfigurationTests
         Assert.DoesNotContain(password, text);
         Assert.DoesNotContain("Server=localhost", text);
         Assert.Contains("Warning", text);
+        Assert.Contains("RequireReadOnlyLogin = True", text);
     }
 }

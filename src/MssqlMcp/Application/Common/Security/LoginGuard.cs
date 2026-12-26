@@ -3,7 +3,7 @@ using MssqlMcp.Application.Common.Results;
 namespace MssqlMcp.Application.Common.Security;
 
 /// <summary>
-/// Falla cerrado: un login con cualquier permiso de escritura no se acepta. Sin opción para saltarse la comprobación.
+/// Falla cerrado: un login con cualquier permiso de escritura no se acepta. Solo MssqlMcp:RequireReadOnlyLogin=false evita la comprobación, y no se llama a este guard.
 /// </summary>
 internal static class LoginGuard
 {

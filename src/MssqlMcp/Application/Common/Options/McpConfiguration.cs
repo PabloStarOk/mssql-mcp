@@ -23,6 +23,11 @@ internal sealed record McpConfiguration
     public string LogLevel { get; set; } = "Information";
 
     /// <summary>
+    /// Con false no se consulta ni se exige que el login sea de solo lectura; el servidor lo avisa en el log al arrancar.
+    /// </summary>
+    public bool RequireReadOnlyLogin { get; set; } = true;
+
+    /// <summary>
     /// El PrintMembers generado imprimiría la cadena de conexión (con la contraseña) en logs y mensajes.
     /// </summary>
     private bool PrintMembers(StringBuilder builder)
@@ -32,7 +37,8 @@ internal sealed record McpConfiguration
             .Append("MaxResponseBytes = ").Append(MaxResponseBytes).Append(", ")
             .Append("MaxCellChars = ").Append(MaxCellChars).Append(", ")
             .Append("TimeoutSeconds = ").Append(TimeoutSeconds).Append(", ")
-            .Append("LogLevel = ").Append(LogLevel);
+            .Append("LogLevel = ").Append(LogLevel).Append(", ")
+            .Append("RequireReadOnlyLogin = ").Append(RequireReadOnlyLogin);
         return true;
     }
 }

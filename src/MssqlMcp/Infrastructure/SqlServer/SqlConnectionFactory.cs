@@ -7,7 +7,6 @@ using MssqlMcp.Application.Common.Options;
 using MssqlMcp.Application.Common.Results;
 using MssqlMcp.Application.Common.Security;
 using MssqlMcp.Application.Databases;
-using MssqlMcp.Infrastructure.Queries;
 
 namespace MssqlMcp.Infrastructure.SqlServer;
 
@@ -94,7 +93,7 @@ internal sealed class SqlConnectionFactory(IOptions<McpConfiguration> options) :
 
     private async Task<Result> ApproveLoginAsync(SqlConnection connection, CancellationToken cancellationToken)
     {
-        if (_approvedDatabases.ContainsKey(connection.Database))
+        if (!options.Value.RequireReadOnlyLogin || _approvedDatabases.ContainsKey(connection.Database))
         {
             return Result.Success;
         }

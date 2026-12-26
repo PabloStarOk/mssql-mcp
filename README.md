@@ -108,6 +108,7 @@ Los ajustes están en la sección `MssqlMcp` y salen de las fuentes normales de 
 | `MssqlMcp__MaxCellChars` | `--MssqlMcp:MaxCellChars` | 4000 | Límite por celda de texto o binario (>= 16) |
 | `MssqlMcp__TimeoutSeconds` | `--MssqlMcp:TimeoutSeconds` | 30 | Tiempo máximo de cada consulta, de 1 a 3600 |
 | `MssqlMcp__LogLevel` | `--MssqlMcp:LogLevel` | `Information` | `Trace`, `Debug`, `Information`, `Warning`, `Error` o `Critical` |
+| `MssqlMcp__RequireReadOnlyLogin` | `--MssqlMcp:RequireReadOnlyLogin` | `true` | Con `false` no se comprueba que el login sea de solo lectura (ver [Seguridad](#seguridad)) |
 
 Un valor inválido o una cadena de conexión ausente **detiene el servidor al arrancar** con un mensaje en español (código de salida 134).
 
@@ -138,7 +139,8 @@ scripts/mcp-call.sh call run_query '{"sql":"SELECT TOP 5 * FROM sales.Orders"}'
 La garantía real es **el login de la base de datos**; el resto es defensa en profundidad.
 
 1. **Login de solo lectura (tu responsabilidad).** Usa un login dedicado con el rol `db_datareader` y el permiso `VIEW DEFINITION` en cada base de datos que quieras exponer, y nada más. Nunca `sa`, nunca `db_owner`. Cada base de datos adicional necesita su propio usuario para ese login.
-   - El servidor **se niega a trabajar con un login que pueda escribir**: al arrancar y la primera vez que usa cada base de datos revisa los permisos efectivos (`sysadmin`, `db_owner`, `INSERT`, `UPDATE`, `DELETE`, `ALTER`, `CONTROL`, `EXECUTE`, `CREATE TABLE`, `ALTER ANY SCHEMA`, `TAKE OWNERSHIP`). Si encuentra alguno, se detiene (o devuelve `Forbidden` para esa base) nombrando el permiso. No hay opción para saltarse la comprobación.
+   - El servidor **se niega a trabajar con un login que pueda escribir**: al arrancar y la primera vez que usa cada base de datos revisa los permisos efectivos (`sysadmin`, `db_owner`, `INSERT`, `UPDATE`, `DELETE`, `ALTER`, `CONTROL`, `EXECUTE`, `CREATE TABLE`, `ALTER ANY SCHEMA`, `TAKE OWNERSHIP`). Si encuentra alguno, se detiene (o devuelve `Forbidden` para esa base) nombrando el permiso.
+   - Se puede desactivar con `MssqlMcp__RequireReadOnlyLogin=false` (por omisión es `true`). Entonces el servidor no consulta los permisos del login, ni al arrancar ni al usar otra base de datos, y lo avisa con una línea de nivel `warning` en el log al arrancar. Úsalo solo con un login que ya sabes que es de solo lectura: con la comprobación desactivada, un login con `sysadmin` o `db_owner` se acepta sin avisar más que esa línea. El ahorro es una consulta de catálogo por base de datos (en pruebas locales, 1 o 2 ms en total sobre unos 80 ms de arranque).
    - Límite: la comprobación mira permisos de base de datos; un `GRANT INSERT ON sales.Orders` a nivel de objeto no lo ve. Concede solo `db_datareader`.
 2. **Validación antes de ejecutar** (ScriptDom, el analizador oficial de T-SQL): el texto debe analizarse sin errores y ser una **única sentencia `SELECT`**, sin `INTO`, sin `OPENROWSET`/`OPENQUERY`/`OPENDATASOURCE`/`OPENXML`, sin nombres `sp_*`/`xp_*`, sin `NEXT VALUE FOR` y sin nombres de cuatro partes con servidor vinculado. Lo rechazado nunca llega a SQL Server.
 3. **Ejecución:** transacción que siempre se revierte, tiempo máximo y lectura en flujo que se detiene al llegar al límite de bytes.

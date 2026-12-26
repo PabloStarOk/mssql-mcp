@@ -24,7 +24,8 @@ public class DependencyInjectionTests
             ("MaxResponseBytes", "2048"),
             ("MaxCellChars", "32"),
             ("TimeoutSeconds", "5"),
-            ("LogLevel", "Warning"));
+            ("LogLevel", "Warning"),
+            ("RequireReadOnlyLogin", "false"));
         using ServiceProvider provider = BuildProvider(settings);
 
         // Act
@@ -36,6 +37,7 @@ public class DependencyInjectionTests
         Assert.Equal(32, configuration.MaxCellChars);
         Assert.Equal(5, configuration.TimeoutSeconds);
         Assert.Equal("Warning", configuration.LogLevel);
+        Assert.False(configuration.RequireReadOnlyLogin);
     }
 
     [Fact]
@@ -52,6 +54,7 @@ public class DependencyInjectionTests
         Assert.Equal(4000, configuration.MaxCellChars);
         Assert.Equal(30, configuration.TimeoutSeconds);
         Assert.Equal("Information", configuration.LogLevel);
+        Assert.True(configuration.RequireReadOnlyLogin);
     }
 
     [Fact]
@@ -81,6 +84,21 @@ public class DependencyInjectionTests
 
         // Assert
         Assert.Contains("MssqlMcp:ConnectionString", exception.Message);
+    }
+
+    [Fact]
+    public void AddInfrastructure_NonBooleanRequireReadOnlyLogin_ThrowsInvalidOperationExceptionWhenResolved()
+    {
+        // Arrange
+        using ServiceProvider provider = BuildProvider(
+            Settings(("ConnectionString", ValidConnectionString), ("RequireReadOnlyLogin", "maybe")));
+
+        // Act
+        Exception exception = Assert.Throws<InvalidOperationException>(
+            () => provider.GetRequiredService<IOptions<McpConfiguration>>().Value);
+
+        // Assert
+        Assert.Contains("MssqlMcp:RequireReadOnlyLogin", exception.Message);
     }
 
     [Fact]
