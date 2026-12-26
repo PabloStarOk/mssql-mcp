@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 using Microsoft.Extensions.Logging;
 
 using ModelContextProtocol;
@@ -44,6 +46,12 @@ internal sealed partial class ToolExceptionHandler(IEnumerable<IExceptionMapper>
             // Errores del protocolo (herramienta desconocida, parámetros inválidos): son del SDK, que los responde
             // como errores JSON-RPC. Convertirlos en un resultado de la herramienta le ocultaría al modelo el motivo.
             throw;
+        }
+        catch (JsonException exception)
+        {
+            // Argumentos con un tipo que no corresponde al parámetro: el detalle (ruta y tipo) solo va al log.
+            LogFailed(tool, ToolErrors.InvalidArguments.Code, exception);
+            return ToolResponse.Failure(ToolErrors.InvalidArguments);
         }
         catch (Exception exception)
         {

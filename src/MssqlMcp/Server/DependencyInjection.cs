@@ -22,7 +22,8 @@ internal static class DependencyInjection
                     () => next(request, cancellationToken),
                     request.Params?.Name,
                     cancellationToken)))
-            .WithTools<DatabasesTool>(McpJsonContext.Default.Options);
+            .WithTools<DatabasesTool>(McpJsonContext.Default.Options)
+            .WithTools<TablesTool>(McpJsonContext.Default.Options);
 
         return services;
     }

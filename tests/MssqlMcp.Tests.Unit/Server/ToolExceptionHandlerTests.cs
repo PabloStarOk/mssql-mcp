@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 using Microsoft.Extensions.Logging;
 
 using ModelContextProtocol;
@@ -87,6 +89,26 @@ public class ToolExceptionHandlerTests
         Assert.DoesNotContain("10.0.0.5", block.Text, StringComparison.Ordinal);
         LogEntry entry = Assert.Single(_logger.Entries);
         Assert.Equal(LogLevel.Error, entry.Level);
+        Assert.Same(exception, entry.Exception);
+    }
+
+    [Fact]
+    public async Task RunAsync_ArgumentsOfTheWrongType_ReturnsAValidationErrorWithoutTheExceptionText()
+    {
+        // Arrange
+        JsonException exception = new JsonException("The JSON value could not be converted to System.Boolean. Path: $.includeViews");
+        ToolExceptionHandler handler = CreateHandler();
+
+        // Act
+        CallToolResult result = await handler.RunAsync(() => throw exception, "list_tables", CancellationToken.None);
+
+        // Assert
+        Assert.True(result.IsError);
+        Assert.Equal(ToolErrors.InvalidArguments.Code, result.StructuredContent!.Value.GetProperty("code").GetString());
+        TextContentBlock block = Assert.IsType<TextContentBlock>(Assert.Single(result.Content));
+        Assert.DoesNotContain("System.Boolean", block.Text, StringComparison.Ordinal);
+        LogEntry entry = Assert.Single(_logger.Entries);
+        Assert.Equal(LogLevel.Warning, entry.Level);
         Assert.Same(exception, entry.Exception);
     }
 

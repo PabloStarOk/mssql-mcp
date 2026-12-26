@@ -22,10 +22,12 @@ public class DependencyInjectionTests
         // Act
         ToolExceptionHandler handler = provider.GetRequiredService<ToolExceptionHandler>();
         DatabasesTool tool = ActivatorUtilities.CreateInstance<DatabasesTool>(provider);
+        TablesTool tables = ActivatorUtilities.CreateInstance<TablesTool>(provider);
 
         // Assert
         Assert.NotNull(handler);
         Assert.NotNull(tool);
+        Assert.NotNull(tables);
     }
 
     [Fact]

@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 
 using MssqlMcp.Application.Databases;
+using MssqlMcp.Application.Tables;
 using MssqlMcp.Application.Validation;
 
 namespace MssqlMcp.Application;
@@ -15,6 +16,7 @@ internal static class DependencyInjection
         services.AddSingleton<ISqlValidator, SqlValidator>();
 
         services.AddSingleton<DatabasesService>();
+        services.AddSingleton<TablesService>();
 
         return services;
     }
