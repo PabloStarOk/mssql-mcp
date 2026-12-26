@@ -1,4 +1,4 @@
-using MssqlMcp.Application.Results;
+using MssqlMcp.Application.Common.Results;
 
 namespace MssqlMcp.Application.Databases;
 
@@ -12,7 +12,9 @@ internal static class DatabaseErrors
             "El nombre de la base de datos no es válido.");
     }
 
-    // El mismo mensaje si no existe o si el login no tiene acceso: no se revela cuál de las dos.
+    /// <summary>
+    /// El mismo mensaje si no existe o si el login no tiene acceso: no se revela cuál de las dos.
+    /// </summary>
     public static Error NotFound(string name)
     {
         return new Error(
@@ -21,7 +23,9 @@ internal static class DatabaseErrors
             $"La base de datos '{name}' no existe o el login no tiene acceso a ella.");
     }
 
-    // Sin el texto de SQL Server: puede incluir nombres de servidor o de usuario.
+    /// <summary>
+    /// Sin el texto de SQL Server: puede incluir nombres de servidor o de usuario.
+    /// </summary>
     public static Error Unavailable(int number)
     {
         return new Error(

@@ -1,7 +1,7 @@
 using Moq;
 
-using MssqlMcp.Application.Results;
-using MssqlMcp.Application.Schema;
+using MssqlMcp.Application.Common.Results;
+using MssqlMcp.Application.Common.Schema;
 using MssqlMcp.Application.Tables;
 
 namespace MssqlMcp.Tests.Unit.Application.Tables;

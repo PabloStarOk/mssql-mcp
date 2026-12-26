@@ -3,8 +3,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
-using MssqlMcp.Application.Options;
+using MssqlMcp.Application.Common.Options;
 using MssqlMcp.Infrastructure;
+using MssqlMcp.Infrastructure.Queries;
 using MssqlMcp.Infrastructure.SqlServer;
 
 namespace MssqlMcp.Tests.Unit.Infrastructure;

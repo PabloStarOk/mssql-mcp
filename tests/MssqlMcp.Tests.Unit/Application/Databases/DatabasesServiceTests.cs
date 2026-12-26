@@ -1,8 +1,8 @@
 using Moq;
 
+using MssqlMcp.Application.Common.Results;
+using MssqlMcp.Application.Common.Schema;
 using MssqlMcp.Application.Databases;
-using MssqlMcp.Application.Results;
-using MssqlMcp.Application.Schema;
 
 namespace MssqlMcp.Tests.Unit.Application.Databases;
 

@@ -3,11 +3,12 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
-using MssqlMcp.Application.Options;
+using MssqlMcp.Application.Common.Options;
+using MssqlMcp.Application.Common.Results;
+using MssqlMcp.Application.Common.Schema;
 using MssqlMcp.Application.Queries;
-using MssqlMcp.Application.Results;
-using MssqlMcp.Application.Schema;
 using MssqlMcp.Infrastructure.Configuration;
+using MssqlMcp.Infrastructure.Queries;
 using MssqlMcp.Infrastructure.SqlServer;
 
 namespace MssqlMcp.Infrastructure;

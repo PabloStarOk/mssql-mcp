@@ -3,22 +3,27 @@ using System.Data;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Options;
 
+using MssqlMcp.Application.Common.Options;
+using MssqlMcp.Application.Common.Results;
+using MssqlMcp.Application.Common.Schema;
 using MssqlMcp.Application.Databases;
 using MssqlMcp.Application.Definitions;
-using MssqlMcp.Application.Options;
-using MssqlMcp.Application.Results;
-using MssqlMcp.Application.Schema;
 using MssqlMcp.Application.Tables;
+using MssqlMcp.Infrastructure.Queries;
 
 namespace MssqlMcp.Infrastructure.SqlServer;
 
-// Consultas fijas sobre sys.*: ningún texto del usuario se concatena en ellas.
+/// <summary>
+/// Consultas fijas sobre sys.*: ningún texto del usuario se concatena en ellas.
+/// </summary>
 internal sealed class SchemaReader(ISqlConnectionFactory connectionFactory, IOptions<McpConfiguration> options) : ISchemaReader
 {
     private const string DatabasesSql = "SELECT name, state_desc, collation_name FROM sys.databases ORDER BY name";
 
-    // Los filtros viajan como parámetros: un NULL desactiva el filtro. Las vistas solo entran con @includeViews = 1.
-    // Las filas estimadas suman las particiones del montón (index_id 0) o del índice agrupado (1); en una vista no aplican.
+    /// <summary>
+    /// Los filtros viajan como parámetros: un NULL desactiva el filtro. Las vistas solo entran con @includeViews = 1.
+    /// Las filas estimadas suman las particiones del montón (index_id 0) o del índice agrupado (1); en una vista no aplican.
+    /// </summary>
     private const string TablesSql =
         """
         SELECT
@@ -39,7 +44,9 @@ internal sealed class SchemaReader(ISqlConnectionFactory connectionFactory, IOpt
         ORDER BY s.name, o.name
         """;
 
-    // Tabla o vista por nombre exacto. La vista de catálogo solo muestra lo que el login puede ver: lo oculto es "no existe".
+    /// <summary>
+    /// Tabla o vista por nombre exacto. La vista de catálogo solo muestra lo que el login puede ver: lo oculto es "no existe".
+    /// </summary>
     private const string ObjectSql =
         """
         SELECT o.object_id, s.name, o.name, CASE o.type WHEN 'U' THEN 'TABLE' ELSE 'VIEW' END
@@ -48,7 +55,9 @@ internal sealed class SchemaReader(ISqlConnectionFactory connectionFactory, IOpt
         WHERE s.name = @schema AND o.name = @table AND o.type IN ('U', 'V')
         """;
 
-    // Un solo lote con los tres conjuntos de resultados, en este orden: columnas, índices y claves foráneas.
+    /// <summary>
+    /// Un solo lote con los tres conjuntos de resultados, en este orden: columnas, índices y claves foráneas.
+    /// </summary>
     private const string DescribeSql =
         """
         SELECT c.name, t.name, c.max_length, c.precision, c.scale, c.is_nullable, dc.definition, c.is_identity, cc.definition
@@ -79,8 +88,10 @@ internal sealed class SchemaReader(ISqlConnectionFactory connectionFactory, IOpt
         ORDER BY fk.object_id, fkc.constraint_column_id;
         """;
 
-    // Vista, procedimiento, función (escalar, en línea o de tabla) o trigger de tabla, por nombre exacto. Solo se lee el comienzo
-    // del texto (@maxChars) y se informa su longitud total; NULL en ambos es un módulo cifrado o sin VIEW DEFINITION.
+    /// <summary>
+    /// Vista, procedimiento, función (escalar, en línea o de tabla) o trigger de tabla, por nombre exacto. Solo se lee el comienzo
+    /// del texto (@maxChars) y se informa su longitud total; NULL en ambos es un módulo cifrado o sin VIEW DEFINITION.
+    /// </summary>
     private const string DefinitionSql =
         """
         SELECT s.name, o.name,

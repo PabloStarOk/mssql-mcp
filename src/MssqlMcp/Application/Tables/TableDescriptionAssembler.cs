@@ -1,7 +1,9 @@
 namespace MssqlMcp.Application.Tables;
 
-// Arma el TableDescriptionDto con las filas planas de las vistas de catálogo: agrupa las columnas de cada índice y de
-// cada clave foránea. No toca la base de datos, por eso se prueba por separado de la consulta.
+/// <summary>
+/// Arma el TableDescriptionDto con las filas planas de las vistas de catálogo: agrupa las columnas de cada índice y de
+/// cada clave foránea. No toca la base de datos, por eso se prueba por separado de la consulta.
+/// </summary>
 internal static class TableDescriptionAssembler
 {
     private const string DescendingSuffix = " DESC";
@@ -53,7 +55,9 @@ internal static class TableDescriptionAssembler
             first.Filter);
     }
 
-    // La clave primaria es el índice que la respalda: su nombre es el de la restricción.
+    /// <summary>
+    /// La clave primaria es el índice que la respalda: su nombre es el de la restricción.
+    /// </summary>
     private static PrimaryKeyDto? CreatePrimaryKey(IReadOnlyList<IndexColumnRow> indexColumns)
     {
         List<IndexColumnRow> keyRows = indexColumns.Where(row => row.PrimaryKey && !row.Included).ToList();

@@ -1,14 +1,14 @@
 using Microsoft.Extensions.Logging;
 
-using MssqlMcp.Application.Logging;
-using MssqlMcp.Application.Output;
-using MssqlMcp.Application.Results;
-using MssqlMcp.Application.Validation;
+using MssqlMcp.Application.Common.Output;
+using MssqlMcp.Application.Common.Results;
 
 namespace MssqlMcp.Application.Queries;
 
-// El camino de run_query: validar -> ejecutar (el guard del login lo aplica la fábrica de conexiones) -> resultado formateado.
-// Una consulta rechazada nunca llega al ejecutor, y por tanto nunca a SQL Server.
+/// <summary>
+/// El camino de run_query: validar → ejecutar (el guard del login lo aplica la fábrica de conexiones) → resultado formateado.
+/// Una consulta rechazada nunca llega al ejecutor, y por tanto nunca a SQL Server.
+/// </summary>
 internal sealed partial class QueriesService(ISqlValidator validator, IQueryExecutor executor, ILogger<QueriesService> logger)
 {
     public async Task<Result<ResultSet>> ExecuteAsync(string? database, string? sql, CancellationToken cancellationToken = default)

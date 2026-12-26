@@ -2,7 +2,8 @@ using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-using MssqlMcp.Application.Results;
+using MssqlMcp.Application.Common.Results;
+using MssqlMcp.Infrastructure.Queries;
 
 namespace MssqlMcp.Infrastructure.SqlServer;
 

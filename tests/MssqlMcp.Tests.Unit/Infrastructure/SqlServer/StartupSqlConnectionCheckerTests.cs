@@ -4,9 +4,10 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 using Moq;
 
+using MssqlMcp.Application.Common.Results;
+using MssqlMcp.Application.Common.Security;
 using MssqlMcp.Application.Databases;
-using MssqlMcp.Application.Results;
-using MssqlMcp.Application.Security;
+using MssqlMcp.Infrastructure.Queries;
 using MssqlMcp.Infrastructure.SqlServer;
 using MssqlMcp.Tests.Unit.TestDoubles;
 

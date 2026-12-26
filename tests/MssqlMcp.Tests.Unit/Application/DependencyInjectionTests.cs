@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 
 using MssqlMcp.Application;
-using MssqlMcp.Application.Validation;
+using MssqlMcp.Application.Queries;
 
 namespace MssqlMcp.Tests.Unit.Application;
 

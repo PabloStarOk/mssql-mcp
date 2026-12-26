@@ -18,7 +18,6 @@ Servidor [MCP](https://modelcontextprotocol.io) **local y de solo lectura** para
 - [Limitaciones conocidas](#limitaciones-conocidas)
 - [Pruebas](#pruebas)
 - [Estructura](#estructura)
-- [Desviaciones de la política DOPE](#desviaciones-de-la-política-dope)
 - [Licencia](#licencia)
 
 ## Inicio rápido
@@ -170,11 +169,18 @@ Solo pruebas unitarias (xUnit v3 y Moq): validador, formato de tipos y CSV, serv
 
 ```
 src/MssqlMcp/
-  Server/           adaptadores de las herramientas MCP, respuestas (CSV y JSON), manejo central de excepciones
-  Application/      servicios por recurso, puertos, validador SQL, Result/Error, DTOs
-  Infrastructure/   SqlClient (ADO.NET), fábrica de conexiones, configuración, logging
+  Server/            adaptadores MCP
+    Databases/ Tables/ Definitions/ Queries/   una herramienta por carpeta
+    Common/          respuestas (CSV y JSON), manejo central de excepciones, contexto JSON
+  Application/       casos de uso, sin dependencias de SQL Server
+    Databases/ Tables/ Definitions/ Queries/   servicio, DTOs y errores de cada recurso (Queries incluye el validador SQL)
+    Common/          Results, Output (CSV y formato de celdas), Options, Schema, Security
+  Infrastructure/    SqlClient (ADO.NET)
+    SqlServer/       fábrica de conexiones, lectura de metadatos, sonda de permisos, mapeo de errores
+    Queries/         ejecutor de consultas y lectura de valores
+    Configuration/ Logging/
   Program.cs
-tests/MssqlMcp.Tests.Unit/
+tests/MssqlMcp.Tests.Unit/   refleja las carpetas de src
 scripts/mcp-call.sh
 ```
 

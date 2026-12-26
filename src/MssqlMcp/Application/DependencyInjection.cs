@@ -4,7 +4,6 @@ using MssqlMcp.Application.Databases;
 using MssqlMcp.Application.Definitions;
 using MssqlMcp.Application.Queries;
 using MssqlMcp.Application.Tables;
-using MssqlMcp.Application.Validation;
 
 namespace MssqlMcp.Application;
 

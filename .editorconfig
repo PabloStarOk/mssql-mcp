@@ -415,6 +415,12 @@ dotnet_diagnostic.SA1600.severity = none
 dotnet_diagnostic.SA1601.severity = none
 # SA1602: Enumeration items must be documented
 dotnet_diagnostic.SA1602.severity = none
+# SA1611, SA1615, SA1618, SA1623: parameter, return, type parameter and property-summary documentation.
+# The docs are short Spanish summaries; the code says the rest with expressive names (see "Comments and documentation").
+dotnet_diagnostic.SA1611.severity = none
+dotnet_diagnostic.SA1615.severity = none
+dotnet_diagnostic.SA1618.severity = none
+dotnet_diagnostic.SA1623.severity = none
 # IDE0036: Order modifiers
 dotnet_diagnostic.IDE0036.severity = warning
 # IDE0130: Namespace does not match folder structure
