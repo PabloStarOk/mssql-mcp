@@ -16,7 +16,6 @@ internal sealed class ResultSetBuilder
 
     public ResultSetBuilder(IReadOnlyList<ColumnInfo> columns, int maxResponseBytes, int maxCellChars)
     {
-        ArgumentNullException.ThrowIfNull(columns);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxResponseBytes);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxCellChars);
 

@@ -7,4 +7,5 @@ internal enum ErrorType
     Forbidden,
     Timeout,
     Unavailable,
+    Unexpected,
 }

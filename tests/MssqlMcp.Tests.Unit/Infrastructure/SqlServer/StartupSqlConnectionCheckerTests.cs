@@ -8,6 +8,7 @@ using MssqlMcp.Application.Databases;
 using MssqlMcp.Application.Results;
 using MssqlMcp.Application.Security;
 using MssqlMcp.Infrastructure.SqlServer;
+using MssqlMcp.Tests.Unit.TestDoubles;
 
 namespace MssqlMcp.Tests.Unit.Infrastructure.SqlServer;
 
@@ -41,9 +42,9 @@ public class StartupSqlConnectionCheckerTests
         await checker.StartAsync(CancellationToken.None);
 
         // Assert
-        (LogLevel level, string message) = Assert.Single(logger.Entries);
-        Assert.Equal(LogLevel.Information, level);
-        Assert.Contains("Conexión verificada", message, StringComparison.Ordinal);
+        LogEntry entry = Assert.Single(logger.Entries);
+        Assert.Equal(LogLevel.Information, entry.Level);
+        Assert.Contains("Conexión verificada", entry.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -77,9 +78,9 @@ public class StartupSqlConnectionCheckerTests
         await checker.StartAsync(CancellationToken.None);
 
         // Assert
-        (LogLevel level, string message) = Assert.Single(logger.Entries);
-        Assert.Equal(LogLevel.Error, level);
-        Assert.Contains(unavailable.Message, message, StringComparison.Ordinal);
+        LogEntry entry = Assert.Single(logger.Entries);
+        Assert.Equal(LogLevel.Error, entry.Level);
+        Assert.Contains(unavailable.Message, entry.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -152,21 +153,6 @@ public class StartupSqlConnectionCheckerTests
         factory.VerifyNoOtherCalls();
     }
 
-    [Fact]
-    public void Constructor_NullArguments_ThrowArgumentNullException()
-    {
-        // Arrange
-        ISqlConnectionFactory factory = new Mock<ISqlConnectionFactory>().Object;
-
-        // Act
-        Exception? nullFactory = Record.Exception(() => new StartupSqlConnectionChecker(null!, NullLogger<StartupSqlConnectionChecker>.Instance));
-        Exception? nullLogger = Record.Exception(() => new StartupSqlConnectionChecker(factory, null!));
-
-        // Assert
-        Assert.IsType<ArgumentNullException>(nullFactory);
-        Assert.IsType<ArgumentNullException>(nullLogger);
-    }
-
     #region Helpers
 
     private static Mock<ISqlConnectionFactory> FactoryReturning(Result<SqlConnection> result)
@@ -174,28 +160,6 @@ public class StartupSqlConnectionCheckerTests
         Mock<ISqlConnectionFactory> factory = new Mock<ISqlConnectionFactory>();
         factory.Setup(f => f.OpenAsync(null, It.IsAny<CancellationToken>())).ReturnsAsync(result);
         return factory;
-    }
-
-    // Guarda lo que se registra para comprobar el nivel y el texto.
-    private sealed class CapturingLogger<T> : ILogger<T>
-    {
-        public List<(LogLevel Level, string Message)> Entries { get; } = [];
-
-        public IDisposable? BeginScope<TState>(TState state)
-            where TState : notnull
-        {
-            return null;
-        }
-
-        public bool IsEnabled(LogLevel logLevel)
-        {
-            return true;
-        }
-
-        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
-        {
-            Entries.Add((logLevel, formatter(state, exception)));
-        }
     }
 
     #endregion

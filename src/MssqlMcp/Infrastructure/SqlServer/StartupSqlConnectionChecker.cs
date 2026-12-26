@@ -6,23 +6,13 @@ using MssqlMcp.Application.Results;
 
 namespace MssqlMcp.Infrastructure.SqlServer;
 
-internal sealed partial class StartupSqlConnectionChecker : IHostedService
+internal sealed partial class StartupSqlConnectionChecker(
+    ISqlConnectionFactory connectionFactory,
+    ILogger<StartupSqlConnectionChecker> logger) : IHostedService
 {
-    private readonly ISqlConnectionFactory _connectionFactory;
-    private readonly ILogger<StartupSqlConnectionChecker> _logger;
-
-    public StartupSqlConnectionChecker(ISqlConnectionFactory connectionFactory, ILogger<StartupSqlConnectionChecker> logger)
-    {
-        ArgumentNullException.ThrowIfNull(connectionFactory);
-        ArgumentNullException.ThrowIfNull(logger);
-
-        _connectionFactory = connectionFactory;
-        _logger = logger;
-    }
-
     public async Task StartAsync(CancellationToken cancellationToken)
     {
-        Result<SqlConnection> opened = await _connectionFactory.OpenAsync(null, cancellationToken);
+        Result<SqlConnection> opened = await connectionFactory.OpenAsync(null, cancellationToken);
 
         if (opened.IsSuccess)
         {

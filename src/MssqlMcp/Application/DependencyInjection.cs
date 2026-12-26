@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 
+using MssqlMcp.Application.Databases;
 using MssqlMcp.Application.Validation;
 
 namespace MssqlMcp.Application;
@@ -12,6 +13,8 @@ internal static class DependencyInjection
 
         // Sin estado y seguro entre hilos (crea un analizador por llamada): una sola instancia.
         services.AddSingleton<ISqlValidator, SqlValidator>();
+
+        services.AddSingleton<DatabasesService>();
 
         return services;
     }

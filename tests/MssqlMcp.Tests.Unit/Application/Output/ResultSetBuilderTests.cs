@@ -202,15 +202,13 @@ public class ResultSetBuilderTests
     }
 
     [Fact]
-    public void Constructor_InvalidArguments_Throw()
+    public void Constructor_NonPositiveLimits_ThrowArgumentOutOfRangeException()
     {
         // Act
-        Exception? nullColumns = Record.Exception(static () => new ResultSetBuilder(null!, 10, 10));
-        Exception? zeroBytes = Record.Exception(static () => new ResultSetBuilder(IdAndName, 0, 10));
-        Exception? zeroChars = Record.Exception(static () => new ResultSetBuilder(IdAndName, 10, 0));
+        Exception? zeroBytes = Record.Exception(() => new ResultSetBuilder(IdAndName, 0, 10));
+        Exception? zeroChars = Record.Exception(() => new ResultSetBuilder(IdAndName, 10, 0));
 
         // Assert
-        Assert.IsType<ArgumentNullException>(nullColumns);
         Assert.IsType<ArgumentOutOfRangeException>(zeroBytes);
         Assert.IsType<ArgumentOutOfRangeException>(zeroChars);
     }

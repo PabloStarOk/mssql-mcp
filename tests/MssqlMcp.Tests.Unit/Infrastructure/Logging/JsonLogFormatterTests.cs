@@ -205,16 +205,6 @@ public class JsonLogFormatterTests
         Assert.False(entry.TryGetProperty("traceId", out _));
     }
 
-    [Fact]
-    public void Constructor_NullTimeProvider_ThrowsArgumentNullException()
-    {
-        // Act
-        Exception? exception = Record.Exception(() => new JsonLogFormatter(null!));
-
-        // Assert
-        Assert.IsType<ArgumentNullException>(exception);
-    }
-
     #region Helpers
 
     private static InvalidOperationException ThrowAndCatch()

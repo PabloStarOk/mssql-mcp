@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging.Console;
 namespace MssqlMcp.Infrastructure.Logging;
 
 // Un objeto JSON por línea. La consola lo escribe en stderr: stdout pertenece al protocolo MCP.
-internal sealed class JsonLogFormatter : ConsoleFormatter
+internal sealed class JsonLogFormatter(TimeProvider timeProvider) : ConsoleFormatter(FormatterName)
 {
     public const string FormatterName = "mssql-mcp-json";
     public const string ServiceName = "mssql-mcp";
@@ -37,15 +37,6 @@ internal sealed class JsonLogFormatter : ConsoleFormatter
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
-    private readonly TimeProvider _timeProvider;
-
-    public JsonLogFormatter(TimeProvider timeProvider)
-        : base(FormatterName)
-    {
-        ArgumentNullException.ThrowIfNull(timeProvider);
-        _timeProvider = timeProvider;
-    }
-
     public override void Write<TState>(in LogEntry<TState> logEntry, IExternalScopeProvider? scopeProvider, TextWriter textWriter)
     {
         ArgumentNullException.ThrowIfNull(textWriter);
@@ -60,7 +51,7 @@ internal sealed class JsonLogFormatter : ConsoleFormatter
         using (Utf8JsonWriter writer = new Utf8JsonWriter(buffer, WriterOptions))
         {
             writer.WriteStartObject();
-            writer.WriteString("timestamp", _timeProvider.GetUtcNow().UtcDateTime.ToString(TimestampFormat, CultureInfo.InvariantCulture));
+            writer.WriteString("timestamp", timeProvider.GetUtcNow().UtcDateTime.ToString(TimestampFormat, CultureInfo.InvariantCulture));
             writer.WriteString("level", LevelName(logEntry.LogLevel));
             writer.WriteString("service", ServiceName);
 

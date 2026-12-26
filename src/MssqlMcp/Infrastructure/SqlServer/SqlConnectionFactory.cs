@@ -10,28 +10,19 @@ using MssqlMcp.Application.Security;
 
 namespace MssqlMcp.Infrastructure.SqlServer;
 
-internal sealed class SqlConnectionFactory : ISqlConnectionFactory
+internal sealed class SqlConnectionFactory(IOptions<McpConfiguration> options) : ISqlConnectionFactory
 {
     private const int MaxDatabaseNameLength = 128;
 
     private const string ResolveDatabaseSql =
         "SELECT name FROM sys.databases WHERE name = @name AND state = 0 AND HAS_DBACCESS(name) = 1";
 
-    private readonly string _connectionString;
-
     // Bases de datos cuyo login ya se comprobó. Solo se guardan los aciertos: un fallo se vuelve a sondear en cada intento.
     private readonly ConcurrentDictionary<string, bool> _approvedDatabases = new ConcurrentDictionary<string, bool>(StringComparer.Ordinal);
 
-    public SqlConnectionFactory(IOptions<McpConfiguration> options)
-    {
-        ArgumentNullException.ThrowIfNull(options);
-
-        _connectionString = options.Value.ConnectionString;
-    }
-
     public async Task<Result<SqlConnection>> OpenAsync(string? database, CancellationToken cancellationToken = default)
     {
-        SqlConnection connection = new SqlConnection(_connectionString);
+        SqlConnection connection = new SqlConnection(options.Value.ConnectionString);
         bool handedOver = false;
 
         try
