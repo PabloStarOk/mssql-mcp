@@ -1,4 +1,5 @@
-using MssqlMcp.Application.Results;
+using MssqlMcp.Application.Common.Results;
+using MssqlMcp.Infrastructure.Queries;
 using MssqlMcp.Infrastructure.SqlServer;
 
 namespace MssqlMcp.Tests.Unit.Infrastructure.SqlServer;

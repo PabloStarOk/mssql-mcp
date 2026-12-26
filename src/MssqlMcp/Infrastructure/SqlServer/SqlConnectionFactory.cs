@@ -3,10 +3,10 @@ using System.Collections.Concurrent;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Options;
 
+using MssqlMcp.Application.Common.Options;
+using MssqlMcp.Application.Common.Results;
+using MssqlMcp.Application.Common.Security;
 using MssqlMcp.Application.Databases;
-using MssqlMcp.Application.Options;
-using MssqlMcp.Application.Results;
-using MssqlMcp.Application.Security;
 
 namespace MssqlMcp.Infrastructure.SqlServer;
 
@@ -17,7 +17,9 @@ internal sealed class SqlConnectionFactory(IOptions<McpConfiguration> options) :
     private const string ResolveDatabaseSql =
         "SELECT name FROM sys.databases WHERE name = @name AND state = 0 AND HAS_DBACCESS(name) = 1";
 
-    // Bases de datos cuyo login ya se comprobó. Solo se guardan los aciertos: un fallo se vuelve a sondear en cada intento.
+    /// <summary>
+    /// Bases de datos cuyo login ya se comprobó. Solo se guardan los aciertos: un fallo se vuelve a sondear en cada intento.
+    /// </summary>
     private readonly ConcurrentDictionary<string, bool> _approvedDatabases = new ConcurrentDictionary<string, bool>(StringComparer.Ordinal);
 
     public async Task<Result<SqlConnection>> OpenAsync(string? database, CancellationToken cancellationToken = default)
@@ -91,7 +93,7 @@ internal sealed class SqlConnectionFactory(IOptions<McpConfiguration> options) :
 
     private async Task<Result> ApproveLoginAsync(SqlConnection connection, CancellationToken cancellationToken)
     {
-        if (_approvedDatabases.ContainsKey(connection.Database))
+        if (!options.Value.RequireReadOnlyLogin || _approvedDatabases.ContainsKey(connection.Database))
         {
             return Result.Success;
         }

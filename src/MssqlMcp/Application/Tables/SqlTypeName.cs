@@ -2,7 +2,9 @@ using System.Globalization;
 
 namespace MssqlMcp.Application.Tables;
 
-// Escribe el tipo de una columna como en T-SQL a partir de lo que informa sys.columns.
+/// <summary>
+/// Escribe el tipo de una columna como en T-SQL a partir de lo que informa sys.columns.
+/// </summary>
 internal static class SqlTypeName
 {
     private const int FloatDefaultPrecision = 53;

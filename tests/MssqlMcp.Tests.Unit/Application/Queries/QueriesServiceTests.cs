@@ -2,10 +2,9 @@ using Microsoft.Extensions.Logging;
 
 using Moq;
 
-using MssqlMcp.Application.Output;
+using MssqlMcp.Application.Common.Output;
+using MssqlMcp.Application.Common.Results;
 using MssqlMcp.Application.Queries;
-using MssqlMcp.Application.Results;
-using MssqlMcp.Application.Validation;
 using MssqlMcp.Tests.Unit.TestDoubles;
 
 namespace MssqlMcp.Tests.Unit.Application.Queries;

@@ -1,11 +1,13 @@
-using MssqlMcp.Application.Results;
-using MssqlMcp.Application.Schema;
+using MssqlMcp.Application.Common.Results;
+using MssqlMcp.Application.Common.Schema;
 
 namespace MssqlMcp.Application.Tables;
 
 internal sealed class TablesService(ISchemaReader schemaReader)
 {
-    // Límite de un identificador de SQL Server (sysname). Un patrón LIKE puede ser más largo.
+    /// <summary>
+    /// Límite de un identificador de SQL Server (sysname). Un patrón LIKE puede ser más largo.
+    /// </summary>
     public const int MaxSchemaLength = Identifiers.MaxLength;
     public const int MaxNameLikeLength = 256;
 

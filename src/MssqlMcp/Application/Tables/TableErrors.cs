@@ -1,4 +1,4 @@
-using MssqlMcp.Application.Results;
+using MssqlMcp.Application.Common.Results;
 
 namespace MssqlMcp.Application.Tables;
 
@@ -12,7 +12,9 @@ internal static class TableErrors
             $"El parámetro '{parameter}' es obligatorio.");
     }
 
-    // El mismo mensaje si no existe o si el login no la ve: no se revela cuál de las dos.
+    /// <summary>
+    /// El mismo mensaje si no existe o si el login no la ve: no se revela cuál de las dos.
+    /// </summary>
     public static Error NotFound(string schema, string table)
     {
         return new Error(

@@ -1,5 +1,5 @@
-using MssqlMcp.Application.Results;
-using MssqlMcp.Application.Schema;
+using MssqlMcp.Application.Common.Results;
+using MssqlMcp.Application.Common.Schema;
 
 namespace MssqlMcp.Application.Definitions;
 

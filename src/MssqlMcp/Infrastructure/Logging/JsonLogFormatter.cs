@@ -11,7 +11,9 @@ using Microsoft.Extensions.Logging.Console;
 
 namespace MssqlMcp.Infrastructure.Logging;
 
-// Un objeto JSON por línea. La consola lo escribe en stderr: stdout pertenece al protocolo MCP.
+/// <summary>
+/// Un objeto JSON por línea. La consola lo escribe en stderr: stdout pertenece al protocolo MCP.
+/// </summary>
 internal sealed class JsonLogFormatter(TimeProvider timeProvider) : ConsoleFormatter(FormatterName)
 {
     public const string FormatterName = "mssql-mcp-json";
@@ -143,7 +145,9 @@ internal sealed class JsonLogFormatter(TimeProvider timeProvider) : ConsoleForma
         }
     }
 
-    // Solo tipo y mensaje: la traza de pila no se registra.
+    /// <summary>
+    /// Solo tipo y mensaje: la traza de pila no se registra.
+    /// </summary>
     private static void WriteException(Utf8JsonWriter writer, Exception? exception)
     {
         if (exception is null)

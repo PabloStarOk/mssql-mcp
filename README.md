@@ -18,7 +18,6 @@ Servidor [MCP](https://modelcontextprotocol.io) **local y de solo lectura** para
 - [Limitaciones conocidas](#limitaciones-conocidas)
 - [Pruebas](#pruebas)
 - [Estructura](#estructura)
-- [Desviaciones de la política DOPE](#desviaciones-de-la-política-dope)
 - [Licencia](#licencia)
 
 ## Inicio rápido
@@ -26,16 +25,16 @@ Servidor [MCP](https://modelcontextprotocol.io) **local y de solo lectura** para
 ### 1. Requisitos
 
 - **SQL Server 2022** y un **login de solo lectura**: rol `db_datareader` y permiso `VIEW DEFINITION` en cada base de datos que quieras exponer, nada más (ver [Seguridad](#seguridad)). El servidor se niega a trabajar con un login que pueda escribir.
-- **Para usar el binario** (Linux): la librería ICU (`libicu`), porque SqlClient necesita globalización. No hace falta instalar .NET.
+- **Para usar el binario:** en Linux, la librería ICU (`libicu`), porque SqlClient necesita globalización (en Windows viene con el sistema). No hace falta instalar .NET.
 - **Un cliente MCP**, por ejemplo Claude Code.
-- **Solo si compilas tú mismo:** el SDK de .NET 11 (preview, ver `global.json`) y `gcc` (no hace falta `clang`).
+- **Solo si compilas tú mismo:** el SDK de .NET 11 (preview, ver `global.json`) y, para el enlazado nativo, `gcc` en Linux (no hace falta `clang`) o las herramientas de C++ de Visual Studio en Windows.
 
 ### 2. Obtener el binario
 
-**Opción A: descargarlo.** Los binarios compilados están en la sección [Releases](../../releases) del repositorio. Descarga el de tu plataforma, déjalo en una ruta fija y dale permiso de ejecución:
+**Opción A: descargarlo.** Los binarios compilados están en la sección [Releases](../../releases) del repositorio. Descarga el de tu plataforma (`mssql-mcp` en Linux, `mssql-mcp.exe` en Windows), déjalo en una ruta fija y, en Linux, dale permiso de ejecución:
 
 ```bash
-chmod +x MssqlMcp
+chmod +x mssql-mcp
 ```
 
 **Opción B: compilarlo.**
@@ -43,9 +42,23 @@ chmod +x MssqlMcp
 ```bash
 git clone https://github.com/PabloStarOk/mssql-mcp.git
 cd mssql-mcp
-dotnet publish src/MssqlMcp/MssqlMcp.csproj -c Release -r linux-x64
-# binario: src/MssqlMcp/bin/Release/net11.0/linux-x64/publish/MssqlMcp
 ```
+
+Linux:
+
+```bash
+dotnet publish src/MssqlMcp/MssqlMcp.csproj -c Release -r linux-x64
+# binario: src/MssqlMcp/bin/Release/net11.0/linux-x64/publish/mssql-mcp
+```
+
+Windows (PowerShell o `cmd`):
+
+```powershell
+dotnet publish src/MssqlMcp/MssqlMcp.csproj -c Release -r win-x64
+# binario: src\MssqlMcp\bin\Release\net11.0\win-x64\publish\mssql-mcp.exe
+```
+
+NativeAOT en Windows necesita las **herramientas de C++** para enlazar el binario nativo: instala Visual Studio o las *Build Tools for Visual Studio* con la carga de trabajo **"Desarrollo para el escritorio con C++"** (*Desktop development with C++*: compilador y enlazador MSVC y Windows SDK). Sin ellas la publicación falla al enlazar. Hay que compilar en Windows: desde Linux no se puede compilar el binario de Windows.
 
 Para desarrollar sin publicar: `dotnet run --project src/MssqlMcp`.
 
@@ -58,7 +71,7 @@ Con la cadena de conexión del login de solo lectura (ver [Configuración](#conf
 ```bash
 claude mcp add mssql \
   --env 'MssqlMcp__ConnectionString=Server=mi-servidor,1433;Database=MiBase;User Id=mcp_reader;Password=...;Encrypt=True;Connect Timeout=5' \
-  -- /ruta/a/MssqlMcp
+  -- /ruta/a/mssql-mcp
 ```
 
 **Cualquier cliente MCP con configuración JSON** (por ejemplo `.mcp.json` de Claude Code):
@@ -67,7 +80,7 @@ claude mcp add mssql \
 {
   "mcpServers": {
     "mssql": {
-      "command": "/ruta/a/MssqlMcp",
+      "command": "/ruta/a/mssql-mcp",
       "args": [],
       "env": {
         "MssqlMcp__ConnectionString": "Server=mi-servidor,1433;Database=MiBase;User Id=mcp_reader;Password=...;Encrypt=True;Connect Timeout=5",
@@ -102,6 +115,8 @@ Detalles de `run_query`:
 
 Los ajustes están en la sección `MssqlMcp` y salen de las fuentes normales de .NET: variables de entorno (lo habitual, las define el cliente MCP en su bloque `env`), argumentos de línea de comandos y `appsettings.json` del directorio de trabajo. Prioridad: argumentos > entorno > archivo. En variables de entorno las claves anidadas usan `__`; en argumentos, `:`.
 
+El nombre del binario es `mssql-mcp`, pero la sección de configuración y el prefijo de las variables de entorno siguen siendo `MssqlMcp` (`MssqlMcp__ConnectionString`).
+
 | Variable de entorno | Argumento | Por defecto | Significado |
 |---|---|---|---|
 | `MssqlMcp__ConnectionString` | `--MssqlMcp:ConnectionString` | obligatoria | Cadena de conexión de `Microsoft.Data.SqlClient` |
@@ -109,6 +124,8 @@ Los ajustes están en la sección `MssqlMcp` y salen de las fuentes normales de 
 | `MssqlMcp__MaxCellChars` | `--MssqlMcp:MaxCellChars` | 4000 | Límite por celda de texto o binario (>= 16) |
 | `MssqlMcp__TimeoutSeconds` | `--MssqlMcp:TimeoutSeconds` | 30 | Tiempo máximo de cada consulta, de 1 a 3600 |
 | `MssqlMcp__LogLevel` | `--MssqlMcp:LogLevel` | `Information` | `Trace`, `Debug`, `Information`, `Warning`, `Error` o `Critical` |
+| `MssqlMcp__RequireReadOnlyLogin` | `--MssqlMcp:RequireReadOnlyLogin` | `true` | Con `false` no se comprueba que el login sea de solo lectura (ver [Seguridad](#seguridad)) |
+| `MssqlMcp__VerifyConnectionOnStartup` | `--MssqlMcp:VerifyConnectionOnStartup` | `true` | Con `false` el arranque no abre ninguna conexión: se abre al usar la primera herramienta |
 
 Un valor inválido o una cadena de conexión ausente **detiene el servidor al arrancar** con un mensaje en español (código de salida 134).
 
@@ -122,6 +139,7 @@ Server=mi-servidor,1433;Database=MiBase;User Id=mcp_reader;Password=...;Encrypt=
 - Si la contraseña contiene `;`, `"`, `'` o `=`, va entre comillas dentro de la cadena (`Password='a;b"c'`); si no, el servidor se detiene con "la cadena de conexión no es válida".
 - Usa `Encrypt=True` con un certificado válido; `TrustServerCertificate=True` solo en desarrollo local.
 - La contraseña vive en el entorno del cliente MCP: nunca en el repositorio ni en los logs.
+- **`MssqlMcp__VerifyConnectionOnStartup=false`:** el servidor responde a `initialize` de inmediato (unos 43 ms en pruebas locales, frente a unos 80 ms) y, con un servidor inalcanzable, no espera el `Connect Timeout`; el primer error de conexión llega entonces como resultado de la primera herramienta. Con `RequireReadOnlyLogin=true` el login se sigue comprobando, pero en esa primera llamada (devuelve `Forbidden`) y no al arrancar.
 
 ## Probar sin cliente MCP
 
@@ -139,7 +157,8 @@ scripts/mcp-call.sh call run_query '{"sql":"SELECT TOP 5 * FROM sales.Orders"}'
 La garantía real es **el login de la base de datos**; el resto es defensa en profundidad.
 
 1. **Login de solo lectura (tu responsabilidad).** Usa un login dedicado con el rol `db_datareader` y el permiso `VIEW DEFINITION` en cada base de datos que quieras exponer, y nada más. Nunca `sa`, nunca `db_owner`. Cada base de datos adicional necesita su propio usuario para ese login.
-   - El servidor **se niega a trabajar con un login que pueda escribir**: al arrancar y la primera vez que usa cada base de datos revisa los permisos efectivos (`sysadmin`, `db_owner`, `INSERT`, `UPDATE`, `DELETE`, `ALTER`, `CONTROL`, `EXECUTE`, `CREATE TABLE`, `ALTER ANY SCHEMA`, `TAKE OWNERSHIP`). Si encuentra alguno, se detiene (o devuelve `Forbidden` para esa base) nombrando el permiso. No hay opción para saltarse la comprobación.
+   - El servidor **se niega a trabajar con un login que pueda escribir**: al arrancar y la primera vez que usa cada base de datos revisa los permisos efectivos (`sysadmin`, `db_owner`, `INSERT`, `UPDATE`, `DELETE`, `ALTER`, `CONTROL`, `EXECUTE`, `CREATE TABLE`, `ALTER ANY SCHEMA`, `TAKE OWNERSHIP`). Si encuentra alguno, se detiene (o devuelve `Forbidden` para esa base) nombrando el permiso.
+   - Se puede desactivar con `MssqlMcp__RequireReadOnlyLogin=false` (por omisión es `true`). Entonces el servidor no consulta los permisos del login, ni al arrancar ni al usar otra base de datos, y lo avisa con una línea de nivel `warning` en el log al arrancar. Úsalo solo con un login que ya sabes que es de solo lectura: con la comprobación desactivada, un login con `sysadmin` o `db_owner` se acepta sin avisar más que esa línea. El ahorro es una consulta de catálogo por base de datos (en pruebas locales, 1 o 2 ms en total sobre unos 80 ms de arranque).
    - Límite: la comprobación mira permisos de base de datos; un `GRANT INSERT ON sales.Orders` a nivel de objeto no lo ve. Concede solo `db_datareader`.
 2. **Validación antes de ejecutar** (ScriptDom, el analizador oficial de T-SQL): el texto debe analizarse sin errores y ser una **única sentencia `SELECT`**, sin `INTO`, sin `OPENROWSET`/`OPENQUERY`/`OPENDATASOURCE`/`OPENXML`, sin nombres `sp_*`/`xp_*`, sin `NEXT VALUE FOR` y sin nombres de cuatro partes con servidor vinculado. Lo rechazado nunca llega a SQL Server.
 3. **Ejecución:** transacción que siempre se revierte, tiempo máximo y lectura en flujo que se detiene al llegar al límite de bytes.
@@ -170,13 +189,22 @@ Solo pruebas unitarias (xUnit v3 y Moq): validador, formato de tipos y CSV, serv
 
 ```
 src/MssqlMcp/
-  Server/           adaptadores de las herramientas MCP, respuestas (CSV y JSON), manejo central de excepciones
-  Application/      servicios por recurso, puertos, validador SQL, Result/Error, DTOs
-  Infrastructure/   SqlClient (ADO.NET), fábrica de conexiones, configuración, logging
+  Server/            adaptadores MCP
+    Databases/ Tables/ Definitions/ Queries/   una herramienta por carpeta
+    Common/          respuestas (CSV y JSON), manejo central de excepciones, contexto JSON
+  Application/       casos de uso, sin dependencias de SQL Server
+    Databases/ Tables/ Definitions/ Queries/   servicio, DTOs y errores de cada recurso (Queries incluye el validador SQL)
+    Common/          Results, Output (CSV y formato de celdas), Options, Schema, Security
+  Infrastructure/    SqlClient (ADO.NET)
+    SqlServer/       fábrica de conexiones, lectura de metadatos, sonda de permisos, mapeo de errores
+    Queries/         ejecutor de consultas y lectura de valores
+    Configuration/ Logging/
   Program.cs
-tests/MssqlMcp.Tests.Unit/
+tests/MssqlMcp.Tests.Unit/   refleja las carpetas de src
 scripts/mcp-call.sh
 ```
+
+El proyecto y el espacio de nombres se llaman `MssqlMcp`; el ejecutable resultante, `mssql-mcp`.
 
 Las dependencias van hacia adentro: `Server → Application ← Infrastructure`. Solo `Infrastructure` conoce SqlClient.
 

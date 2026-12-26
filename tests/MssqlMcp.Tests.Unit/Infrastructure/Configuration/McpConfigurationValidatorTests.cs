@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 
-using MssqlMcp.Application.Options;
+using MssqlMcp.Application.Common.Options;
 using MssqlMcp.Infrastructure.Configuration;
 
 namespace MssqlMcp.Tests.Unit.Infrastructure.Configuration;

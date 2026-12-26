@@ -1,7 +1,7 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Options;
 
-using MssqlMcp.Application.Options;
+using MssqlMcp.Application.Common.Options;
 
 namespace MssqlMcp.Infrastructure.Configuration;
 
@@ -50,7 +50,9 @@ internal sealed class McpConfigurationValidator : IValidateOptions<McpConfigurat
         return $"{McpConfiguration.SectionName}:{property}";
     }
 
-    // Los mensajes nunca incluyen el valor: la cadena de conexión contiene credenciales.
+    /// <summary>
+    /// Los mensajes nunca incluyen el valor: la cadena de conexión contiene credenciales.
+    /// </summary>
     private static void ValidateConnectionString(string connectionString, List<string> failures)
     {
         string key = Key(nameof(McpConfiguration.ConnectionString));

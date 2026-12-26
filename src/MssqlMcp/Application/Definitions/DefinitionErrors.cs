@@ -1,4 +1,4 @@
-using MssqlMcp.Application.Results;
+using MssqlMcp.Application.Common.Results;
 
 namespace MssqlMcp.Application.Definitions;
 
@@ -20,7 +20,9 @@ internal static class DefinitionErrors
             $"El parámetro '{parameter}' no es válido: máximo {maxLength} caracteres y sin caracteres nulos.");
     }
 
-    // El mismo mensaje si no existe o si el login no la ve: no se revela cuál de las dos.
+    /// <summary>
+    /// El mismo mensaje si no existe o si el login no la ve: no se revela cuál de las dos.
+    /// </summary>
     public static Error NotFound(string schema, string name)
     {
         return new Error(
@@ -29,7 +31,9 @@ internal static class DefinitionErrors
             $"La vista, procedimiento, función o trigger '{schema}.{name}' no existe o el login no tiene acceso a ella.");
     }
 
-    // SQL Server devuelve el texto en NULL cuando el módulo se creó WITH ENCRYPTION o cuando falta el permiso VIEW DEFINITION.
+    /// <summary>
+    /// SQL Server devuelve el texto en NULL cuando el módulo se creó WITH ENCRYPTION o cuando falta el permiso VIEW DEFINITION.
+    /// </summary>
     public static Error NotReadable(string schema, string name)
     {
         string message = $"La definición de '{schema}.{name}' no está disponible: el módulo está cifrado (WITH ENCRYPTION) "

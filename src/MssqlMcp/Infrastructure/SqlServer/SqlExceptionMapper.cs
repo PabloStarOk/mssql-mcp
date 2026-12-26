@@ -1,6 +1,7 @@
 using Microsoft.Data.SqlClient;
 
-using MssqlMcp.Application.Results;
+using MssqlMcp.Application.Common.Results;
+using MssqlMcp.Infrastructure.Queries;
 
 namespace MssqlMcp.Infrastructure.SqlServer;
 

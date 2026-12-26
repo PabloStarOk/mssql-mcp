@@ -1,6 +1,10 @@
 using Microsoft.Extensions.DependencyInjection;
 
-using MssqlMcp.Server.Tools;
+using MssqlMcp.Server.Common;
+using MssqlMcp.Server.Databases;
+using MssqlMcp.Server.Definitions;
+using MssqlMcp.Server.Queries;
+using MssqlMcp.Server.Tables;
 
 namespace MssqlMcp.Server;
 

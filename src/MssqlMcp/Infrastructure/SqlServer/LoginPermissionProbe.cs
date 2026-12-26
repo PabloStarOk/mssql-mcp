@@ -1,12 +1,15 @@
 using Microsoft.Data.SqlClient;
 
-using MssqlMcp.Application.Security;
+using MssqlMcp.Application.Common.Security;
+using MssqlMcp.Infrastructure.Queries;
 
 namespace MssqlMcp.Infrastructure.SqlServer;
 
-// Lee los permisos efectivos del login en la base de datos de la conexión (verificada en el spike:
-// spike_reader no devuelve ninguno, sa devuelve nueve). Es una red de seguridad, no un sustituto de un login correcto:
-// los permisos concedidos sobre un objeto concreto (GRANT INSERT ON sales.Orders) no aparecen en el nivel de base de datos.
+/// <summary>
+/// Lee los permisos efectivos del login en la base de datos de la conexión (verificada en el spike:
+/// spike_reader no devuelve ninguno, sa devuelve nueve). Es una red de seguridad, no un sustituto de un login correcto:
+/// los permisos concedidos sobre un objeto concreto (GRANT INSERT ON sales.Orders) no aparecen en el nivel de base de datos.
+/// </summary>
 internal static class LoginPermissionProbe
 {
     private const string Sql = """

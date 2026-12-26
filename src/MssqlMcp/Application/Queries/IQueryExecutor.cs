@@ -1,5 +1,5 @@
-using MssqlMcp.Application.Output;
-using MssqlMcp.Application.Results;
+using MssqlMcp.Application.Common.Output;
+using MssqlMcp.Application.Common.Results;
 
 namespace MssqlMcp.Application.Queries;
 

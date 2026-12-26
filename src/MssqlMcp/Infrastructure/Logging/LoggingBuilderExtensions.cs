@@ -4,7 +4,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Console;
 
-using MssqlMcp.Application.Options;
+using MssqlMcp.Application.Common.Options;
 
 namespace MssqlMcp.Infrastructure.Logging;
 

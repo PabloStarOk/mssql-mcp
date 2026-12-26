@@ -26,7 +26,7 @@ readonly PROTOCOL_VERSION="2025-06-18"
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd "${script_dir}/.." && pwd)"
-binary="${MCP_BINARY:-${repo_root}/src/MssqlMcp/bin/Release/net11.0/linux-x64/publish/MssqlMcp}"
+binary="${MCP_BINARY:-${repo_root}/src/MssqlMcp/bin/Release/net11.0/linux-x64/publish/mssql-mcp}"
 timeout_seconds="${MCP_TIMEOUT:-30}"
 show_log=0
 log_file=""

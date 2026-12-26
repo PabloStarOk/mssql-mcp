@@ -1,6 +1,8 @@
 namespace MssqlMcp.Application.Tables;
 
-// Type es TABLE o VIEW. En una vista no hay clave primaria, claves foráneas ni índices (salvo una vista indexada).
+/// <summary>
+/// Type es TABLE o VIEW. En una vista no hay clave primaria, claves foráneas ni índices (salvo una vista indexada).
+/// </summary>
 internal sealed record TableDescriptionDto(
     string Schema,
     string Name,
