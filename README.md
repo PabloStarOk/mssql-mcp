@@ -19,6 +19,7 @@ Servidor [MCP](https://modelcontextprotocol.io) **local y de solo lectura** para
 - [Pruebas](#pruebas)
 - [Estructura](#estructura)
 - [Desviaciones de la política DOPE](#desviaciones-de-la-política-dope)
+- [Licencia](#licencia)
 
 ## Inicio rápido
 
@@ -178,3 +179,7 @@ scripts/mcp-call.sh
 ```
 
 Las dependencias van hacia adentro: `Server → Application ← Infrastructure`. Solo `Infrastructure` conoce SqlClient.
+
+## Licencia
+
+[MIT](LICENSE).
