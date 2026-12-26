@@ -4,8 +4,8 @@
     <OutputType>Exe</OutputType>
     <RootNamespace>MssqlMcp.Tests.Unit</RootNamespace>
     <IsPackable>false</IsPackable>
-    <!-- Los analizadores de Sonar/StyleCop no aplican igual a pruebas (nombres con guion bajo). -->
-    <NoWarn>$(NoWarn);SA1600</NoWarn>
+    <!-- Los nombres de prueba Method_State_ExpectedBehavior llevan guion bajo (CA1707). -->
+    <NoWarn>$(NoWarn);CA1707;SA1600</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\MssqlMcp.Server\MssqlMcp.Server.csproj" />
+    <ProjectReference Include="..\..\src\MssqlMcp\MssqlMcp.csproj" />
   </ItemGroup>
 
   <ItemGroup>

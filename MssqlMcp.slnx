@@ -1,6 +1,6 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/MssqlMcp.Server/MssqlMcp.Server.csproj" />
+    <Project Path="src/MssqlMcp/MssqlMcp.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/MssqlMcp.Tests.Unit/MssqlMcp.Tests.Unit.csproj" />
