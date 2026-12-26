@@ -1,0 +1,18 @@
+using Microsoft.Extensions.DependencyInjection;
+
+using MssqlMcp.Application.Validation;
+
+namespace MssqlMcp.Application;
+
+internal static class DependencyInjection
+{
+    public static IServiceCollection AddApplication(this IServiceCollection services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+
+        // Sin estado y seguro entre hilos (crea un analizador por llamada): una sola instancia.
+        services.AddSingleton<ISqlValidator, SqlValidator>();
+
+        return services;
+    }
+}
