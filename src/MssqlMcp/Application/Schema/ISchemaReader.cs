@@ -1,4 +1,5 @@
 using MssqlMcp.Application.Databases;
+using MssqlMcp.Application.Definitions;
 using MssqlMcp.Application.Results;
 using MssqlMcp.Application.Tables;
 
@@ -24,5 +25,14 @@ internal interface ISchemaReader
         string? database,
         string schema,
         string table,
+        CancellationToken cancellationToken = default);
+
+    // Texto T-SQL de una vista, procedimiento, función o trigger. Lee como mucho maxChars caracteres (la definición puede
+    // ser enorme); Truncated y TotalChars dicen si hay más. Sin texto (cifrado o sin VIEW DEFINITION) es NotReadable.
+    Task<Result<DefinitionDto>> GetDefinitionAsync(
+        string? database,
+        string schema,
+        string name,
+        int maxChars,
         CancellationToken cancellationToken = default);
 }

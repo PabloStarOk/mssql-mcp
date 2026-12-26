@@ -4,6 +4,7 @@ using System.Text.Json;
 
 using ModelContextProtocol.Protocol;
 
+using MssqlMcp.Application.Definitions;
 using MssqlMcp.Application.Output;
 using MssqlMcp.Application.Results;
 using MssqlMcp.Application.Tables;
@@ -37,6 +38,24 @@ internal static class ToolResponse
         {
             Content = [new TextContentBlock { Text = DescribeAsText(description) }],
             StructuredContent = JsonSerializer.SerializeToElement(description, McpJsonContext.Default.TableDescriptionDto),
+        };
+    }
+
+    // El texto del módulo va tal cual tras una línea de resumen; el recorte se avisa en el texto y en structuredContent.
+    public static CallToolResult Definition(DefinitionDto definition)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+
+        string summary = $"{definition.Type.ToLowerInvariant()}: {definition.Schema}.{definition.Name}, "
+            + $"truncated: {(definition.Truncated ? "true" : "false")}, chars: {definition.TotalChars}\n";
+        string notice = definition.Truncated
+            ? $"\n…[truncado: se muestran {definition.Definition.Length} de {definition.TotalChars} caracteres]"
+            : string.Empty;
+
+        return new CallToolResult
+        {
+            Content = [new TextContentBlock { Text = summary + definition.Definition + notice }],
+            StructuredContent = JsonSerializer.SerializeToElement(definition, McpJsonContext.Default.DefinitionDto),
         };
     }
 

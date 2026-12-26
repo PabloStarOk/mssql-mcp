@@ -6,7 +6,7 @@ namespace MssqlMcp.Application.Tables;
 internal sealed class TablesService(ISchemaReader schemaReader)
 {
     // Límite de un identificador de SQL Server (sysname). Un patrón LIKE puede ser más largo.
-    public const int MaxSchemaLength = 128;
+    public const int MaxSchemaLength = Identifiers.MaxLength;
     public const int MaxNameLikeLength = 256;
 
     public async Task<Result<IReadOnlyList<TableDto>>> GetAllAsync(
@@ -17,15 +17,15 @@ internal sealed class TablesService(ISchemaReader schemaReader)
         CancellationToken cancellationToken = default)
     {
         // Un texto vacío o en blanco significa "sin filtro".
-        string? schemaFilter = NormalizeFilter(schema);
-        string? nameLikeFilter = NormalizeFilter(nameLike);
+        string? schemaFilter = Identifiers.Normalize(schema);
+        string? nameLikeFilter = Identifiers.Normalize(nameLike);
 
-        if (!IsValid(schemaFilter, MaxSchemaLength))
+        if (!Identifiers.IsValid(schemaFilter, MaxSchemaLength))
         {
             return TableErrors.InvalidFilter("schema", MaxSchemaLength);
         }
 
-        if (!IsValid(nameLikeFilter, MaxNameLikeLength))
+        if (!Identifiers.IsValid(nameLikeFilter, MaxNameLikeLength))
         {
             return TableErrors.InvalidFilter("nameLike", MaxNameLikeLength);
         }
@@ -40,8 +40,8 @@ internal sealed class TablesService(ISchemaReader schemaReader)
         string? table,
         CancellationToken cancellationToken = default)
     {
-        string? schemaName = NormalizeFilter(schema);
-        string? tableName = NormalizeFilter(table);
+        string? schemaName = Identifiers.Normalize(schema);
+        string? tableName = Identifiers.Normalize(table);
 
         if (schemaName is null)
         {
@@ -53,26 +53,16 @@ internal sealed class TablesService(ISchemaReader schemaReader)
             return TableErrors.Required("table");
         }
 
-        if (!IsValid(schemaName, MaxSchemaLength))
+        if (!Identifiers.IsValid(schemaName, MaxSchemaLength))
         {
             return TableErrors.InvalidFilter("schema", MaxSchemaLength);
         }
 
-        if (!IsValid(tableName, MaxSchemaLength))
+        if (!Identifiers.IsValid(tableName, MaxSchemaLength))
         {
             return TableErrors.InvalidFilter("table", MaxSchemaLength);
         }
 
         return await schemaReader.GetTableAsync(database, schemaName, tableName, cancellationToken);
-    }
-
-    private static string? NormalizeFilter(string? value)
-    {
-        return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
-    }
-
-    private static bool IsValid(string? value, int maxLength)
-    {
-        return value is null || (value.Length <= maxLength && !value.Contains('\0', StringComparison.Ordinal));
     }
 }

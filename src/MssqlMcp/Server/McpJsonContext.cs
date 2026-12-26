@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 
 using ModelContextProtocol.Protocol;
 
+using MssqlMcp.Application.Definitions;
 using MssqlMcp.Application.Tables;
 using MssqlMcp.Server.Responses;
 
@@ -14,6 +15,7 @@ namespace MssqlMcp.Server;
 [JsonSerializable(typeof(TabularOutput))]
 [JsonSerializable(typeof(ErrorOutput))]
 [JsonSerializable(typeof(TableDescriptionDto))]
+[JsonSerializable(typeof(DefinitionDto))]
 internal sealed partial class McpJsonContext : JsonSerializerContext
 {
 }

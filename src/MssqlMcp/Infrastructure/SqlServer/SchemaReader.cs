@@ -4,6 +4,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Options;
 
 using MssqlMcp.Application.Databases;
+using MssqlMcp.Application.Definitions;
 using MssqlMcp.Application.Options;
 using MssqlMcp.Application.Results;
 using MssqlMcp.Application.Schema;
@@ -76,6 +77,20 @@ internal sealed class SchemaReader(ISqlConnectionFactory connectionFactory, IOpt
         INNER JOIN sys.columns AS rc ON rc.object_id = fkc.referenced_object_id AND rc.column_id = fkc.referenced_column_id
         WHERE fk.parent_object_id = @objectId
         ORDER BY fk.object_id, fkc.constraint_column_id;
+        """;
+
+    // Vista, procedimiento, función (escalar, en línea o de tabla) o trigger de tabla, por nombre exacto. Solo se lee el comienzo
+    // del texto (@maxChars) y se informa su longitud total; NULL en ambos es un módulo cifrado o sin VIEW DEFINITION.
+    private const string DefinitionSql =
+        """
+        SELECT s.name, o.name,
+            CASE o.type WHEN 'V' THEN 'VIEW' WHEN 'P' THEN 'PROCEDURE' WHEN 'TR' THEN 'TRIGGER' ELSE 'FUNCTION' END,
+            SUBSTRING(m.definition, 1, @maxChars),
+            DATALENGTH(m.definition) / 2
+        FROM sys.objects AS o
+        INNER JOIN sys.schemas AS s ON s.schema_id = o.schema_id
+        INNER JOIN sys.sql_modules AS m ON m.object_id = o.object_id
+        WHERE s.name = @schema AND o.name = @name AND o.type IN ('V', 'P', 'FN', 'IF', 'TF', 'TR')
         """;
 
     private const int IdentifierLength = 128;
@@ -186,6 +201,45 @@ internal sealed class SchemaReader(ISqlConnectionFactory connectionFactory, IOpt
         List<ForeignKeyColumnRow> foreignKeyColumns = await ReadForeignKeyColumnsAsync(reader, cancellationToken);
 
         return TableDescriptionAssembler.Assemble(actualSchema, actualTable, type, columns, indexColumns, foreignKeyColumns);
+    }
+
+    public async Task<Result<DefinitionDto>> GetDefinitionAsync(
+        string? database,
+        string schema,
+        string name,
+        int maxChars,
+        CancellationToken cancellationToken = default)
+    {
+        Result<SqlConnection> opened = await connectionFactory.OpenAsync(database, cancellationToken);
+        if (opened.IsFailure)
+        {
+            return opened.Error;
+        }
+
+        await using SqlConnection connection = opened.Value;
+        await using SqlCommand command = new SqlCommand(DefinitionSql, connection) { CommandTimeout = options.Value.TimeoutSeconds };
+        command.Parameters.Add(new SqlParameter("@schema", SqlDbType.NVarChar, IdentifierLength) { Value = schema });
+        command.Parameters.Add(new SqlParameter("@name", SqlDbType.NVarChar, IdentifierLength) { Value = name });
+        command.Parameters.Add(new SqlParameter("@maxChars", SqlDbType.Int) { Value = maxChars });
+        await using SqlDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
+
+        if (!await reader.ReadAsync(cancellationToken))
+        {
+            return DefinitionErrors.NotFound(schema, name);
+        }
+
+        // Los nombres se devuelven como están en el catálogo.
+        string actualSchema = reader.GetString(0);
+        string actualName = reader.GetString(1);
+        if (reader.IsDBNull(3))
+        {
+            return DefinitionErrors.NotReadable(actualSchema, actualName);
+        }
+
+        string text = reader.GetString(3);
+        int totalChars = (int)Math.Min(reader.GetInt64(4), int.MaxValue);
+
+        return new DefinitionDto(actualSchema, actualName, reader.GetString(2), text, text.Length < totalChars, totalChars);
     }
 
     private static async Task<List<ColumnRow>> ReadColumnsAsync(SqlDataReader reader, CancellationToken cancellationToken)
