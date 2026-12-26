@@ -28,6 +28,11 @@ internal sealed record McpConfiguration
     public bool RequireReadOnlyLogin { get; set; } = true;
 
     /// <summary>
+    /// Con false el arranque no abre ninguna conexión: la primera llamada a una herramienta la abre y comprueba entonces el login.
+    /// </summary>
+    public bool VerifyConnectionOnStartup { get; set; } = true;
+
+    /// <summary>
     /// El PrintMembers generado imprimiría la cadena de conexión (con la contraseña) en logs y mensajes.
     /// </summary>
     private bool PrintMembers(StringBuilder builder)
@@ -38,7 +43,8 @@ internal sealed record McpConfiguration
             .Append("MaxCellChars = ").Append(MaxCellChars).Append(", ")
             .Append("TimeoutSeconds = ").Append(TimeoutSeconds).Append(", ")
             .Append("LogLevel = ").Append(LogLevel).Append(", ")
-            .Append("RequireReadOnlyLogin = ").Append(RequireReadOnlyLogin);
+            .Append("RequireReadOnlyLogin = ").Append(RequireReadOnlyLogin).Append(", ")
+            .Append("VerifyConnectionOnStartup = ").Append(VerifyConnectionOnStartup);
         return true;
     }
 }

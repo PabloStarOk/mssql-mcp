@@ -23,5 +23,6 @@ public class McpConfigurationTests
         Assert.DoesNotContain("Server=localhost", text);
         Assert.Contains("Warning", text);
         Assert.Contains("RequireReadOnlyLogin = True", text);
+        Assert.Contains("VerifyConnectionOnStartup = True", text);
     }
 }

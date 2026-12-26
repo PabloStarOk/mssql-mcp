@@ -25,7 +25,8 @@ public class DependencyInjectionTests
             ("MaxCellChars", "32"),
             ("TimeoutSeconds", "5"),
             ("LogLevel", "Warning"),
-            ("RequireReadOnlyLogin", "false"));
+            ("RequireReadOnlyLogin", "false"),
+            ("VerifyConnectionOnStartup", "false"));
         using ServiceProvider provider = BuildProvider(settings);
 
         // Act
@@ -38,6 +39,7 @@ public class DependencyInjectionTests
         Assert.Equal(5, configuration.TimeoutSeconds);
         Assert.Equal("Warning", configuration.LogLevel);
         Assert.False(configuration.RequireReadOnlyLogin);
+        Assert.False(configuration.VerifyConnectionOnStartup);
     }
 
     [Fact]
@@ -55,6 +57,7 @@ public class DependencyInjectionTests
         Assert.Equal(30, configuration.TimeoutSeconds);
         Assert.Equal("Information", configuration.LogLevel);
         Assert.True(configuration.RequireReadOnlyLogin);
+        Assert.True(configuration.VerifyConnectionOnStartup);
     }
 
     [Fact]

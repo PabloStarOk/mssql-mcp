@@ -97,6 +97,46 @@ public class StartupSqlConnectionCheckerTests
     }
 
     [Fact]
+    public async Task StartAsync_VerificationDisabled_DoesNotOpenAnyConnectionAndLogsIt()
+    {
+        // Arrange
+        Mock<ISqlConnectionFactory> factory = new Mock<ISqlConnectionFactory>(MockBehavior.Strict);
+        CapturingLogger<StartupSqlConnectionChecker> logger = new CapturingLogger<StartupSqlConnectionChecker>();
+        IOptions<McpConfiguration> options = Options.Create(new McpConfiguration { VerifyConnectionOnStartup = false });
+        StartupSqlConnectionChecker checker = new StartupSqlConnectionChecker(factory.Object, options, logger);
+
+        // Act
+        await checker.StartAsync(CancellationToken.None);
+
+        // Assert
+        factory.VerifyNoOtherCalls();
+        LogEntry entry = Assert.Single(logger.Entries);
+        Assert.Equal(LogLevel.Information, entry.Level);
+        Assert.Contains("VerifyConnectionOnStartup=false", entry.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task StartAsync_VerificationAndReadOnlyCheckDisabled_LogsTheWarningAndDoesNotConnect()
+    {
+        // Arrange
+        Mock<ISqlConnectionFactory> factory = new Mock<ISqlConnectionFactory>(MockBehavior.Strict);
+        CapturingLogger<StartupSqlConnectionChecker> logger = new CapturingLogger<StartupSqlConnectionChecker>();
+        IOptions<McpConfiguration> options = Options.Create(
+            new McpConfiguration { RequireReadOnlyLogin = false, VerifyConnectionOnStartup = false });
+        StartupSqlConnectionChecker checker = new StartupSqlConnectionChecker(factory.Object, options, logger);
+
+        // Act
+        await checker.StartAsync(CancellationToken.None);
+
+        // Assert
+        factory.VerifyNoOtherCalls();
+        Assert.Collection(
+            logger.Entries,
+            warning => Assert.Equal(LogLevel.Warning, warning.Level),
+            information => Assert.Equal(LogLevel.Information, information.Level));
+    }
+
+    [Fact]
     public async Task StartAsync_LoginCanWrite_ThrowsWithTheForbiddenMessage()
     {
         // Arrange

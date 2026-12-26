@@ -109,6 +109,7 @@ Los ajustes están en la sección `MssqlMcp` y salen de las fuentes normales de 
 | `MssqlMcp__TimeoutSeconds` | `--MssqlMcp:TimeoutSeconds` | 30 | Tiempo máximo de cada consulta, de 1 a 3600 |
 | `MssqlMcp__LogLevel` | `--MssqlMcp:LogLevel` | `Information` | `Trace`, `Debug`, `Information`, `Warning`, `Error` o `Critical` |
 | `MssqlMcp__RequireReadOnlyLogin` | `--MssqlMcp:RequireReadOnlyLogin` | `true` | Con `false` no se comprueba que el login sea de solo lectura (ver [Seguridad](#seguridad)) |
+| `MssqlMcp__VerifyConnectionOnStartup` | `--MssqlMcp:VerifyConnectionOnStartup` | `true` | Con `false` el arranque no abre ninguna conexión: se abre al usar la primera herramienta |
 
 Un valor inválido o una cadena de conexión ausente **detiene el servidor al arrancar** con un mensaje en español (código de salida 134).
 
@@ -122,6 +123,7 @@ Server=mi-servidor,1433;Database=MiBase;User Id=mcp_reader;Password=...;Encrypt=
 - Si la contraseña contiene `;`, `"`, `'` o `=`, va entre comillas dentro de la cadena (`Password='a;b"c'`); si no, el servidor se detiene con "la cadena de conexión no es válida".
 - Usa `Encrypt=True` con un certificado válido; `TrustServerCertificate=True` solo en desarrollo local.
 - La contraseña vive en el entorno del cliente MCP: nunca en el repositorio ni en los logs.
+- **`MssqlMcp__VerifyConnectionOnStartup=false`:** el servidor responde a `initialize` de inmediato (unos 43 ms en pruebas locales, frente a unos 80 ms) y, con un servidor inalcanzable, no espera el `Connect Timeout`; el primer error de conexión llega entonces como resultado de la primera herramienta. Con `RequireReadOnlyLogin=true` el login se sigue comprobando, pero en esa primera llamada (devuelve `Forbidden`) y no al arrancar.
 
 ## Probar sin cliente MCP
 

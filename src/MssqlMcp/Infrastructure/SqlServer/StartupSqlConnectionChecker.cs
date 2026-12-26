@@ -21,6 +21,12 @@ internal sealed partial class StartupSqlConnectionChecker(
             LogReadOnlyCheckDisabled();
         }
 
+        if (!options.Value.VerifyConnectionOnStartup)
+        {
+            LogStartupVerificationDisabled();
+            return;
+        }
+
         Result<SqlConnection> opened = await connectionFactory.OpenAsync(null, cancellationToken);
 
         if (opened.IsSuccess)
@@ -56,6 +62,9 @@ internal sealed partial class StartupSqlConnectionChecker(
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "La comprobación de login de solo lectura está desactivada (MssqlMcp:RequireReadOnlyLogin=false): el servidor no verifica los permisos del login; la protección depende del validador de consultas y de los permisos que tenga.")]
     private partial void LogReadOnlyCheckDisabled();
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "No se verificó la conexión al arrancar (MssqlMcp:VerifyConnectionOnStartup=false): se abrirá y se comprobará al usar la primera herramienta.")]
+    private partial void LogStartupVerificationDisabled();
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Conexión verificada con {DataSource} en la base {Database} (sin comprobar los permisos del login).")]
     private partial void LogConnectedUnchecked(string dataSource, string database);
