@@ -27,6 +27,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="MssqlMcp.Tests.Unit" />
+    <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
   </ItemGroup>
 
 </Project>

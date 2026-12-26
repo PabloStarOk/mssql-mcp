@@ -1,9 +1,11 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
 using MssqlMcp.Application.Options;
 using MssqlMcp.Infrastructure;
+using MssqlMcp.Infrastructure.SqlServer;
 
 namespace MssqlMcp.Tests.Unit.Infrastructure;
 
@@ -96,6 +98,21 @@ public class DependencyInjectionTests
         Assert.Contains("MssqlMcp:MaxResponseBytes", exception.Message);
     }
 
+    [Fact]
+    public void AddInfrastructure_Always_RegistersTheConnectionFactoryAndTheStartupConnectionChecker()
+    {
+        // Arrange
+        using ServiceProvider provider = BuildProvider(Settings(("ConnectionString", ValidConnectionString)));
+
+        // Act
+        ISqlConnectionFactory factory = provider.GetRequiredService<ISqlConnectionFactory>();
+        IEnumerable<IHostedService> hostedServices = provider.GetServices<IHostedService>();
+
+        // Assert
+        Assert.IsType<SqlConnectionFactory>(factory);
+        Assert.Contains(hostedServices, service => service is StartupSqlConnectionChecker);
+    }
+
     #region Helpers
 
     private static Dictionary<string, string?> Settings(params (string Key, string Value)[] values)
@@ -110,6 +127,7 @@ public class DependencyInjectionTests
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
         ServiceCollection services = new ServiceCollection();
         services.AddSingleton(configuration);
+        services.AddLogging();
         services.AddInfrastructure();
         return services.BuildServiceProvider();
     }
