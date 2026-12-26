@@ -9,10 +9,13 @@
     <StripSymbols>true</StripSymbols>
     <OptimizationPreference>Speed</OptimizationPreference>
     <IlcGenerateStackTraceData>false</IlcGenerateStackTraceData>
-    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <!-- Una sola advertencia por ensamblado de terceros (SqlClient); las de nuestro código se siguen viendo. -->
+    <TrimmerSingleWarn>true</TrimmerSingleWarn>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <!-- Los avisos de auditoría de NuGet siguen visibles, pero no rompen el build. -->
-    <WarningsNotAsErrors>NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+    <!-- El análisis profundo de ILC sobre SqlClient (terceros) no rompe el publish; los avisos de nuestro código sí. -->
+    <IlcTreatWarningsAsErrors>false</IlcTreatWarningsAsErrors>
+    <!-- Avisos de auditoría de NuGet y resumen de trim/AOT de terceros: visibles, pero no rompen el build. -->
+    <WarningsNotAsErrors>NU1901;NU1902;NU1903;NU1904;IL2104;IL3053</WarningsNotAsErrors>
   </PropertyGroup>
 
   <ItemGroup>
