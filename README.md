@@ -25,17 +25,21 @@ Servidor [MCP](https://modelcontextprotocol.io) **local y de solo lectura** para
 ### 1. Requisitos
 
 - **SQL Server 2022** y un **login de solo lectura**: rol `db_datareader` y permiso `VIEW DEFINITION` en cada base de datos que quieras exponer, nada más (ver [Seguridad](#seguridad)). El servidor se niega a trabajar con un login que pueda escribir.
-- **Para usar el binario:** en Linux, la librería ICU (`libicu`), porque SqlClient necesita globalización (en Windows viene con el sistema). No hace falta instalar .NET.
+- **Para usar el binario:** en Linux, la librería ICU (`libicu`), porque SqlClient necesita globalización. En Windows, ICU viene con el sistema, pero el `.exe` necesita la DLL `Microsoft.Data.SqlClient.SNI.dll` en su misma carpeta (viene en el `.zip` de Releases). No hace falta instalar .NET.
 - **Un cliente MCP**, por ejemplo Claude Code.
 - **Solo si compilas tú mismo:** el SDK de .NET 11 (preview, ver `global.json`) y, para el enlazado nativo, `gcc` en Linux (no hace falta `clang`) o las herramientas de C++ de Visual Studio en Windows.
 
 ### 2. Obtener el binario
 
-**Opción A: descargarlo.** Los binarios compilados están en la sección [Releases](../../releases) del repositorio. Descarga el de tu plataforma (`mssql-mcp` en Linux, `mssql-mcp.exe` en Windows), déjalo en una ruta fija y, en Linux, dale permiso de ejecución:
+**Opción A: descargarlo.** Los binarios compilados están en la sección [Releases](../../releases) del repositorio.
 
-```bash
-chmod +x mssql-mcp
-```
+- **Linux:** descarga `mssql-mcp`, déjalo en una ruta fija y dale permiso de ejecución:
+
+  ```bash
+  chmod +x mssql-mcp
+  ```
+
+- **Windows:** descarga el archivo `.zip` y descomprímelo en una carpeta fija. Contiene `mssql-mcp.exe` y `Microsoft.Data.SqlClient.SNI.dll`. **Los dos archivos deben quedar en la misma carpeta**: la DLL (la capa nativa de red de SqlClient) no se puede incluir dentro del ejecutable, y sin ella `mssql-mcp.exe` no puede conectarse a SQL Server. En la configuración del cliente MCP, `command` apunta al `.exe`.
 
 **Opción B: compilarlo.**
 
@@ -57,6 +61,8 @@ Windows (PowerShell o `cmd`):
 dotnet publish src/MssqlMcp/MssqlMcp.csproj -c Release -r win-x64
 # binario: src\MssqlMcp\bin\Release\net11.0\win-x64\publish\mssql-mcp.exe
 ```
+
+En Windows, `Microsoft.Data.SqlClient.SNI.dll` no se compila dentro del ejecutable: si copias `mssql-mcp.exe` a otro lugar, copia también esa DLL y déjala en la misma carpeta (los dos archivos están en la carpeta `publish`).
 
 NativeAOT en Windows necesita las **herramientas de C++** para enlazar el binario nativo: instala Visual Studio o las *Build Tools for Visual Studio* con la carga de trabajo **"Desarrollo para el escritorio con C++"** (*Desktop development with C++*: compilador y enlazador MSVC y Windows SDK). Sin ellas la publicación falla al enlazar. Hay que compilar en Windows: desde Linux no se puede compilar el binario de Windows.
 
